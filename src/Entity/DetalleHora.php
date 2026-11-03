@@ -16,7 +16,7 @@ class DetalleHora
     #[ORM\GeneratedValue(strategy: 'IDENTITY')]
     private ?int $id = null;
 
-    #[ORM\Column(name: 'cant_horas', type: 'decimal', nullable: true)]
+    #[ORM\Column(name: 'cant_horas', type: 'decimal', precision: 5, scale: 2, nullable: true)]
     private $cantHoras = null;
 
     #[ORM\Column(name: 'valor_hora', type: 'float', precision: 10, scale: 0, nullable: true)]
