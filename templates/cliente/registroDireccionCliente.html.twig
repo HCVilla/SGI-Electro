@@ -1,0 +1,110 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Dirección del Cliente{% endblock %}
+{% block page_subtitle %}Domicilios asociados al cliente{% endblock %}
+
+{% block body %}
+<div class="page-head">
+    <div>
+        <h2>Dirección del cliente</h2>
+        <p>{{ usuario_nombre }} {{ usuario_apellido }}{% if direccion_nombre %} · Ya posee una dirección cargada{% endif %}</p>
+    </div>
+    <div class="page-head-actions">
+        {% if direccion_nombre %}
+            <button type="button" class="btn btn-outline-secondary btn-ver" id="btn-ver">Ver direcciones</button>
+        {% endif %}
+        <a class="btn btn-light" href="{{ path('listadoCliente') }}">Volver al listado</a>
+    </div>
+</div>
+
+<div class="card form-card">
+    <div class="card-body">
+        {{ form_start(form, {'attr': {'novalidate': 'novalidate'}}) }}
+
+            <div class="form-section-title">Nueva dirección</div>
+            <div class="row">
+                <div class="col-md-8">
+                    {{ form_row(form.calle, {'attr': {'placeholder': 'Ingrese calle'}}) }}
+                </div>
+                <div class="col-md-4">
+                    {{ form_row(form.nro, {'attr': {'placeholder': 'Ingrese altura'}}) }}
+                </div>
+                <div class="col-md-6">
+                    {{ form_row(form.localidad, {'attr': {'placeholder': 'Ingrese localidad'}}) }}
+                </div>
+                <div class="col-md-6">
+                    {{ form_row(form.provincia, {'attr': {'placeholder': 'Ingrese provincia'}}) }}
+                </div>
+            </div>
+
+            <div class="form-actions">
+                {{ form_widget(form.submit, {'attr': {'class': 'btn btn-primary'}}) }}
+                <a class="btn btn-light" href="{{ path('listadoCliente') }}">Cancelar</a>
+            </div>
+
+        {{ form_end(form) }}
+    </div>
+</div>
+
+<!-- Modal para ver las direcciones del cliente -->
+<div class="modal fade" id="myModal" tabindex="-1" role="dialog" aria-labelledby="modalDireccionesLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalDireccionesLabel">Direcciones registradas</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+
+            <div class="modal-body">
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Calle</th>
+                                <th>Número</th>
+                                <th>Localidad</th>
+                                <th>Provincia</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for direccion in direcciones %}
+                                <tr>
+                                    <td>{{ direccion.calle }}</td>
+                                    <td>{{ direccion.nro }}</td>
+                                    <td>{{ direccion.localidad }}</td>
+                                    <td>{{ direccion.provincia }}</td>
+                                </tr>
+                            {% else %}
+                                <tr>
+                                    <td colspan="4">
+                                        <div class="empty-state">
+                                            <h5>Sin direcciones</h5>
+                                            <p>Este cliente todavía no tiene direcciones cargadas.</p>
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Cerrar</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+<script>
+$(document).ready(function () {
+    $('.btn-ver').on('click', function () {
+        $('#myModal').modal('show');
+    });
+});
+</script>
+{% endblock %}

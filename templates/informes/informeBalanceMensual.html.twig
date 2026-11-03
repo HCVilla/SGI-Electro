@@ -1,0 +1,105 @@
+{% extends 'base_pdf.html.twig' %}
+
+{% block title %}Balance mensual{% endblock %}
+
+{% block body %}
+             
+
+    <div class="example-wrapper mt-5 mb-5 bg-light">      
+        <div class="container">
+            <table class="table  table-bordered mb-5">
+                <thead class="text-uppercase">
+                    <tr class="bg-info">
+                        <th>MES : {{fecha_balance|date("m/Y")}}</th>
+                    </tr>
+                </thead>
+                <thead class="text-uppercase">
+                    <tr class="bg-info">
+                        <th>Diferencia</th>
+                    </tr>
+                </thead>
+                <thead class="text-uppercase">
+                    <tr class="bg-info">
+                        <th>Entradas</th>
+                        <th>Diferencia Total</th>
+                        <th>Gastos</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Franco(  $ {{entradasFranco}}  )&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;Javier(  $ {{entradasJavier}}  )</td>
+                        {% if(entradasFranco > entradasJavier)%}
+                             <td bgcolor="#EBEDED"><p class="font-weight-bold" style="font: ">$  {{((entradasFranco-entradasJavier)/2)|abs - ((gastosFranco-gastosJavier)/2)|abs }}</p></td>
+                        {%else%}
+                             <td bgcolor="#EBEDED"><p class="font-weight-bold text-danger" style="font: ">$  {{((entradasFranco-entradasJavier)/2)|abs - ((gastosFranco-gastosJavier)/2)|abs }}</p></td>
+                        {%endif%}
+                        <td >Franco(  $ {{gastosFranco}}  )&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;Javier(  $ {{gastosJavier}}  )</td>
+                    </tr>
+                    <tr bgcolor="#EBEDED">
+                        {% if(entradasFranco > entradasJavier)%}
+                                <td bgcolor="#EBEDED"><p class="font-weight-bold" style="font: ">&nbsp;&nbsp;&nbsp;$  {{((entradasFranco-entradasJavier)/2)|abs}}</p></td>
+                            {%else%}
+                                 <td bgcolor="#F88D0C"><p class="font-weight-bold" style="font: ">&nbsp;&nbsp;&nbsp;$  {{((entradasFranco-entradasJavier)/2)|abs}}</p></td>
+                        {%endif%} 
+                        <td></td>
+                        {% if(gastosFranco > gastosJavier)%}
+                            <td bgcolor="#EBEDED"><p class="font-weight-bold text-danger" style="font: ">&nbsp;&nbsp;&nbsp;$  {{((gastosFranco-gastosJavier)/2)|abs}}</p></td>
+                        {%else%}
+                            <td bgcolor="#F88D0C"><p class="font-weight-bold ">&nbsp;&nbsp;&nbsp;$  {{((gastosFranco-gastosJavier)/2)|abs}}</p></td>
+
+                        {%endif%}
+                    </tr>   
+                    
+                </tbody>
+                <tbody>
+                    <tr><td>
+                            <p class="text-danger" >Rojo a Favor Franco </p>
+                            <p class="font-weight-bold" > Negro a favor Javier</p>
+                        </td>
+                        <td></td><td></td>
+                    </tr>
+                </tbody>
+                
+                
+            </table>
+        </div>}
+    </div>
+    <div class="example-wrapper mt-5 mb-5 bg-light">      
+        <div class="container">
+            <table class="table  table-bordered mb-5">
+                <thead class="text-uppercase">
+                    <tr class="bg-info">
+                        <th>Balance Mensual</th>
+                        <th>{{ fecha_balance|date("d/m/Y")}}</th>
+                    </tr>
+                </thead>
+                <thead class="text-uppercase">
+                    <tr class="bg-info">
+                        <th>Total Entradas</th>
+                        <th>Saldo</th>
+                        <th>Total Gastos</th>
+                    </tr>
+                </thead>
+                <tbody
+                    <tr>
+                        <td>&nbsp;&nbsp;&nbsp;&nbsp;$ {{entradasFranco + entradasJavier}}</td>
+                        <td><p class="font-weight-bold">&nbsp;&nbsp;&nbsp;&nbsp;$ {{((entradasFranco + entradasJavier) - (gastosFranco + gastosJavier))|abs}}</p></td>
+                        <td>&nbsp;&nbsp;&nbsp;&nbsp;$ {{gastosFranco + gastosJavier}}</td>
+                    </tr>   
+                </tbody>
+            </table>
+        </div>}
+    </div>
+{% endblock %}
+{% block javascripts %}
+    <script>
+
+         $('#balance_form_fecha1').datepicker({format: 'dd/mm/yyyy'});
+         //$('#informe_horas_cliente_form_fecha1').datepicker.setDefaults( $('#informe_horas_cliente_form_fecha1').datepicker.regional["es"]);
+         $('#balance_form_fecha2').datepicker({format: 'dd/mm/yyyy'}); 
+         //$('#informe_horas_cliente_form_fecha1').datepicker();
+         //$('#informe_horas_cliente_form_fecha2').datepicker();
+         
+       
+    </script>  
+{% endblock %}

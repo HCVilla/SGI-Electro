@@ -1,0 +1,217 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Gastos por cliente{% endblock %}
+
+{% block body %}
+
+<div class="page-head">
+    <div>
+        <h2>Gastos del cliente</h2>
+        <p>{{ cliente.nombre }} {{ cliente.apellido }} · Movimientos cargados en el sistema.</p>
+    </div>
+    <div class="page-head-actions">
+        <a class="btn btn-light" href="{{ path('listadoClienteGastos') }}">Volver</a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header card-header-row">
+        <span>Movimientos registrados</span>
+        <span class="badge badge-soft-blue">{{ gastos|length }} en total</span>
+    </div>
+
+    <div class="table-responsive">
+        <table {% if gastos|length > 0 %}id="example"{% endif %} class="table">
+            <thead>
+                <tr>
+                    <th>Usuario</th>
+                    <th>Área</th>
+                    <th>Detalle</th>
+                    <th>Día</th>
+                    <th>Monto</th>
+                    <th data-orderable="false">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for gasto in gastos %}
+                    <tr>
+                        <td>{{ gasto.usuario.nombre }}</td>
+                        <td>{{ gasto.subdivisionCliente ? gasto.subdivisionCliente.nombre : '—' }}</td>
+                        <td style="width: 40%">{{ gasto.detalle }}</td>
+                        <td data-order="{{ gasto.fechaGasto|date('Y-m-d') }}">{{ gasto.fechaGasto|date("d/m/Y") }}</td>
+                        <td class="font-weight-bold">{{ gasto.monto }}</td>
+                        <td>
+                            <div class="table-actions">
+                                <button type="button" data-id="{{ gasto.id }}" class="btn btn-sm btn-primary btn-editar">Editar</button>
+                                <button type="button" data-id="{{ gasto.id }}" class="btn btn-sm btn-danger btn-eliminar">Borrar</button>
+                            </div>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="6">
+                            <div class="empty-state">
+                                <h5>Sin gastos registrados</h5>
+                                <p>Este cliente todavía no tiene movimientos cargados.</p>
+                            </div>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+        
+<!--Modal para editar el Gasto -->
+
+<div class="modal fade" id="modal-editar" tabindex="-1" role="dialog" aria-labelledby="modalLabel" aria-hidden="true">
+	<div class="modal-dialog modal-lg" role="document">
+		<div class="modal-content">
+			<div class="modal-header">
+				<h5 class="modal-title" id="modalLabel">Editar</h5>
+				<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+					<span aria-hidden="true">&times;</span>
+				</button>
+                                
+			</div>
+			<form action="{{ path('editarGastoCliente') }}" method="post">
+                            <div class="modal-body">
+                                    <input type="hidden" id="id" name="id" value="">
+                                    <div class="row">
+                                        <div class="col-md-8">
+                                            <div class="form-group">
+                                                <label for="detalle_edit">Detalle</label>
+                                                <input class="form-control" id="detalle_edit" name="detalle_edit">
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="form-group">
+                                                <label for="monto_edit">Monto</label>
+                                                <input class="form-control" id="monto_edit" name="monto_edit">
+                                            </div>
+                                        </div>
+                                    </div>
+                            </div>
+                            <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancelar</button>
+                                    <button type="submit" class="btn btn-primary">Guardar</button>
+                            </div>
+			</form>
+		</div>
+	</div>
+</div>
+<!-- FIn Modal para editar el Gasto-->        
+        
+<!-- Modal para ELIMINAR DetalleHora-->
+
+    <div class="modal fade" id="modal-eliminar">
+        <div class="modal-dialog" role="document">
+        <div class="modal-content">
+
+        <!-- Modal Header -->
+        <div class="modal-header">
+            <h5 class="modal-title" id="modalLabel">Eliminar</h5>
+            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+            </button>
+	</div>
+
+        <!-- Modal body -->
+        <div class="modal-body">
+            <form action="{{ path('eliminarGastoCliente') }}" method="post">
+                <input type="hidden" id="id" name="id" value="">
+                <input type="hidden" id="id_cliente" name="id_cliente" value="">
+                <p class="mb-0">¿Está seguro de que querés eliminar este gasto? Esta acción no se puede deshacer.</p>
+                <div class="modal-footer px-0 pb-0">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-danger">Eliminar</button>
+                </div>
+            </form>
+        </div>
+        <!-- Modal footer -->
+
+        </div>
+        </div>
+    </div>           
+<!-- Fin Modal para ELIMINAR DetalleHora-->        
+
+{% endblock %}
+
+{% block javascripts %}
+<script>
+$(document).ready(function() {
+	$('#modal-editar').modal({
+		backdrop: 'static',
+		keyboard: false,
+		show: false,
+	});
+	
+	$('.btn-editar').on('click', function(elem){
+            var titulo = 'Editar';
+            //$('#modal-editar').find('.modal-body').html('');
+            $.ajax({
+                method: "POST",
+                url: '{{ path('jsonEditarGastoCliente') }}',
+				dataType: 'json',
+                data: { id: $(this).data('id'), nombre: $(this).data('nombre')}
+            }).done(function( data ) {
+                $('#modal-editar').find('.modal-title').html(titulo);
+                $('#modal-editar').find('#id').val(data.id);
+                $('#modal-editar').find('#detalle_edit').val(data.detalle);
+                $('#modal-editar').find('#monto_edit').val(data.monto);
+                $('#modal-editar').modal('show');
+            });
+        });
+});
+$(document).ready(function() {
+	$('#modal-eliminar').modal({
+		backdrop: 'static',
+		keyboard: false,
+		show: false,
+	});
+	
+	$('.btn-eliminar').on('click', function(elem){
+            var titulo = 'Eliminar';
+            //$('#modal-eliminar').find('.modal-body').html('');
+            $.ajax({
+                method: "POST",
+                url: '{{ path('jsonBorrarGastoCliente') }}',
+				dataType: 'json',
+                data: { id: $(this).data('id'), id_cliente: $(this).data('id-cliente')}
+            }).done(function( data ) {
+                $('#modal-eliminar').find('.modal-title').html(titulo);
+                $('#modal-eliminar').find('#id').val(data.id);
+                $('#modal-eliminar').find('#id_cliente').val(data.id_cliente);
+                $("#modal-eliminar").modal('show');
+            });
+        });
+});
+$(document).ready(function() {
+            $('#example').DataTable(
+                    {
+                order: [[3, 'desc']],
+                language: {
+                "decimal": "",
+                "emptyTable": "No hay información",
+                "info": "Mostrando _START_ a _END_ de _TOTAL_ registros",
+                "infoEmpty": "Mostrando 0 a 0 de 0 registros",
+                "infoFiltered": "(filtrado de _MAX_ registros)",
+                "infoPostFix": "",
+                "thousands": ",",
+                "lengthMenu": "Mostrar _MENU_ registros",
+                "loadingRecords": "Cargando...",
+                "processing": "Procesando...",
+                "search": "Buscar:",
+                "zeroRecords": "Sin resultados encontrados",
+                "paginate": {
+                    "first": "Primero",
+                    "last": "�ltimo",
+                    "next": "Siguiente",
+                    "previous": "Anterior"
+                }
+                },
+
+            });
+});
+</script>
+{% endblock %}

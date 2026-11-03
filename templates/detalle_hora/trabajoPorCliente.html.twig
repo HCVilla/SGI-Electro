@@ -1,0 +1,246 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Trabajo del cliente{% endblock %}
+
+
+
+{% block body %}
+<div class="page-head">
+    <div>
+        <h2>Trabajo del cliente</h2>
+        <p>{{ cliente.nombre }} {{ cliente.apellido }} · Horas y detalles cargados.</p>
+    </div>
+    <div class="page-head-actions">
+        <a class="btn btn-light" href="{{ path('trabajoCliente') }}">Volver</a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header card-header-row">
+        <span>Registros de trabajo</span>
+        <span class="badge badge-soft-blue">{{ trabajos|length }} en total</span>
+    </div>
+
+    <div class="table-responsive">
+        <table {% if trabajos|length > 0 %}id="example"{% endif %} class="table table-trabajo">
+            <thead>
+                <tr>
+                    <th>Día</th>
+                    <th>Usuario</th>
+                    <th>Área</th>
+                    <th>Detalle</th>
+                    <th>Horas</th>
+                    <th>Valor $</th>
+                    <th data-orderable="false">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for trabajo in trabajos %}
+                    <tr>
+                        <td data-order="{{ trabajo.creado|date('Y-m-d') }}">{{ trabajo.creado|date("d/m/Y") }}</td>
+                        <td>{{ trabajo.usuario.nombre }}</td>
+                        <td>{{ trabajo.subdivision ? trabajo.subdivision.nombre : '—' }}</td>
+                        <td>{{ trabajo.detalleTrabajo }}</td>
+                        <td>{{ trabajo.cantHoras }}</td>
+                        <td class="font-weight-bold">{{ trabajo.valorHora }}</td>
+                        <td>
+                            <div class="table-actions">
+                                <button type="button" data-id="{{ trabajo.id }}" data-id-cliente="{{ cliente.id }}" class="btn btn-sm btn-primary btn-editar">Editar</button>
+                                <button type="button" data-id="{{ trabajo.id }}" data-id-cliente="{{ cliente.id }}" class="btn btn-sm btn-danger btn-eliminar">Borrar</button>
+                            </div>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="7">
+                            <div class="empty-state">
+                                <h5>Sin trabajo registrado</h5>
+                                <p>Este cliente todavía no tiene horas de trabajo cargadas.</p>
+                            </div>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+        
+<!--Modal para EDITAR DetalleHora -->
+
+<div class="modal fade" id="modal-editar" tabindex="-1" role="dialog" aria-labelledby="modalLabel" aria-hidden="true">
+	<div class="modal-dialog modal-lg" role="document">
+		<div class="modal-content">
+			<div class="modal-header">
+				<h5 class="modal-title" id="modalLabel">Editar</h5>
+				<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+					<span aria-hidden="true">&times;</span>
+				</button>
+                                
+			</div>
+			<form action="{{ path('editarDetalleHora') }}" method="post">
+                            <div class="modal-body">
+                                    <input type="hidden" id="id" name="id" value="">
+                                    <input type="hidden" id="id_cliente" name="id_cliente" value="">
+                                    <div class="row">
+                                        <div class="col-md-4">
+                                            <div class="form-group">
+                                                <label for="hora_edit">Cant. horas</label>
+                                                <input class="form-control" id="hora_edit" name="hora_edit">
+                                            </div>
+                                        </div>
+                                        <div class="col-md-8">
+                                            <div class="form-group">
+                                                <label for="sector_edit">Área</label>
+                                                <select class="form-control" id="sector_edit" name="sector_edit">
+                                                    <option value=""></option>
+                                                    {% for sector in sectores %}
+                                                        <option value="{{ sector.id }}">{{ sector.nombre }}</option>
+                                                    {% endfor %}
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="form-group mb-0">
+                                                <label for="valor_hora_edit">Valor hora</label>
+                                                <input class="form-control" id="valor_hora_edit" name="valor_hora_edit">
+                                            </div>
+                                        </div>
+                                        <div class="col-md-8">
+                                            <div class="form-group mb-0">
+                                                <label for="detalle_edit">Detalle</label>
+                                                <input class="form-control" id="detalle_edit" name="detalle_edit">
+                                            </div>
+                                        </div>
+                                    </div>
+                            </div>
+                            <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancelar</button>
+                                    <button type="submit" class="btn btn-primary">Guardar</button>
+                            </div>
+			</form>
+		</div>
+	</div>
+</div>
+<!-- FIn Modal para EDITAR DetalleHora-->        
+        
+<!-- Modal para ELIMINAR DetalleHora-->
+
+    <div class="modal fade" id="modal-eliminar">
+        <div class="modal-dialog" role="document">
+        <div class="modal-content">
+
+        <!-- Modal Header -->
+        <div class="modal-header">
+            <h5 class="modal-title" id="modalLabel">Eliminar</h5>
+            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+            </button>
+	</div>
+
+        <!-- Modal body -->
+        <div class="modal-body">
+            <form action="{{ path('borrarTrabajo') }}" method="post">
+                <input type="hidden" id="id" name="id" value="">
+                <input type="hidden" id="id_cliente" name="id_cliente" value="">
+                <p class="mb-0">¿Está seguro de que querés eliminar este registro de trabajo? Esta acción no se puede deshacer.</p>
+                <div class="modal-footer px-0 pb-0">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-danger">Eliminar</button>
+                </div>
+            </form>
+        </div>
+        <!-- Modal footer -->
+
+        </div>
+        </div>
+    </div>           
+<!-- Fin Modal para ELIMINAR DetalleHora-->        
+
+{% endblock %}
+
+{% block javascripts %}
+<script>
+   $(document).ready(function() {
+	$('#modal-editar').modal({
+		backdrop: 'static',
+		keyboard: false,
+		show: false,
+	});
+	
+	$('.btn-editar').on('click', function(elem){
+            var titulo = 'Editar';
+            //$('#modal-editar').find('.modal-body').html('');
+            $.ajax({
+                method: "POST",
+                url: '{{ path('jsonEditarDetalleHora') }}',
+				dataType: 'json',
+                data: { id: $(this).data('id'), id_cliente: $(this).data('id-cliente')}
+            }).done(function( data ) {
+                $('#modal-editar').find('.modal-title').html(titulo);
+                $('#modal-editar').find('#id').val(data.id);
+                $('#modal-editar').find('#valor_hora_edit').val(data.valor_hora_edit);
+                $('#modal-editar').find('#detalle_edit').val(data.detalle_edit);
+                $('#modal-editar').find('#id_cliente').val(data.id_cliente);
+                $('#modal-editar').find('#hora_edit').val(data.hora_edit);
+                $('#modal-editar').modal('show');
+            });
+        });
+});
+$(document).ready(function() {
+	$('#modal-eliminar').modal({
+		backdrop: 'static',
+		keyboard: false,
+		show: false,
+	});
+	
+	$('.btn-eliminar').on('click', function(elem){
+            var titulo = 'Eliminar';
+            //$('#modal-eliminar').find('.modal-body').html('');
+            $.ajax({
+                method: "POST",
+                url: '{{ path('jsonEliminarTrabajo') }}',
+				dataType: 'json',
+                data: { id: $(this).data('id'), id_cliente: $(this).data('id-cliente')}
+            }).done(function( data ) {
+                $('#modal-eliminar').find('.modal-title').html(titulo);
+                $('#modal-eliminar').find('#id').val(data.id);
+                $('#modal-eliminar').find('#id_cliente').val(data.id_cliente);
+                $("#modal-eliminar").modal('show');
+            });
+        });
+});
+
+$(document).ready(function() {
+            $('#example').DataTable(
+                    {
+                autoWidth: false,
+                order: [[0, 'desc']],
+                columnDefs: [
+                    { targets: 6, orderable: false }
+                ],
+                language: {
+                "decimal": "",
+                "emptyTable": "No hay información",
+                "info": "Mostrando _START_ a _END_ de _TOTAL_ registros",
+                "infoEmpty": "Mostrando 0 a 0 de 0 registros",
+                "infoFiltered": "(filtrado de _MAX_ registros)",
+                "infoPostFix": "",
+                "thousands": ",",
+                "lengthMenu": "Mostrar _MENU_ registros",
+                "loadingRecords": "Cargando...",
+                "processing": "Procesando...",
+                "search": "Buscar:",
+                "zeroRecords": "Sin resultados encontrados",
+                "paginate": {
+                    "first": "Primero",
+                    "last": "�ltimo",
+                    "next": "Siguiente",
+                    "previous": "Anterior"
+                }
+                },
+
+            });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,67 @@
+{% use 'form_div_layout.html.twig' %}
+
+{% block form_row %}
+    <div class="form-group{% if errors|length > 0 %} is-invalid-group{% endif %}">
+        {{- form_label(form) -}}
+        {{- form_widget(form) -}}
+        {{- form_errors(form) -}}
+        {%- if help is not empty -%}
+            <small class="form-text text-muted">{{ help|trans(help_translation_parameters, translation_domain) }}</small>
+        {%- endif -%}
+    </div>
+{% endblock %}
+
+{% block form_label %}
+    {%- if label is not same as(false) -%}
+        {%- if label is empty -%}
+            {%- if label_format is not empty -%}
+                {% set label = label_format|replace({'%name%': name, '%id%': id}) %}
+            {%- else -%}
+                {% set label = name|humanize %}
+            {%- endif -%}
+        {%- endif -%}
+        {% set label_attr = label_attr|merge({class: (label_attr.class|default('') ~ ' form-label')|trim}) %}
+        <label{% if label_attr %}{% with { attr: label_attr } %}{{ block('attributes') }}{% endwith %}{% endif %}>
+            {{- translation_domain is same as(false) ? label : label|trans(label_translation_parameters, translation_domain) -}}
+            {%- if required -%}<span class="text-danger ml-1" aria-hidden="true">*</span>{%- endif -%}
+        </label>
+    {%- endif -%}
+{% endblock %}
+
+{% block form_errors %}
+    {%- if errors|length > 0 -%}
+        <div class="form-error-message" role="alert">
+            {%- for error in errors -%}
+                <div>{{ error.message }}</div>
+            {%- endfor -%}
+        </div>
+    {%- endif -%}
+{% endblock %}
+
+{% block form_help %}
+    {%- if help is not empty -%}
+        <small class="form-text text-muted">{{ help|trans(help_translation_parameters, translation_domain) }}</small>
+    {%- endif -%}
+{% endblock %}
+
+{% block form_widget_simple %}
+    {%- set type = type|default('text') -%}
+    {%- if type != 'hidden' and 'form-control' not in (attr.class|default('')) -%}
+        {%- set attr = attr|merge({class: (attr.class|default('') ~ ' form-control')|trim}) -%}
+    {%- endif -%}
+    {{- parent() -}}
+{% endblock %}
+
+{% block textarea_widget %}
+    {%- if 'form-control' not in (attr.class|default('')) -%}
+        {%- set attr = attr|merge({class: (attr.class|default('') ~ ' form-control')|trim}) -%}
+    {%- endif -%}
+    {{- parent() -}}
+{% endblock %}
+
+{% block choice_widget_collapsed %}
+    {%- if 'form-control' not in (attr.class|default('')) -%}
+        {%- set attr = attr|merge({class: (attr.class|default('') ~ ' form-control')|trim}) -%}
+    {%- endif -%}
+    {{- parent() -}}
+{% endblock %}

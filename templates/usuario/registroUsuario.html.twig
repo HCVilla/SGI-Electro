@@ -1,0 +1,45 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Registro de Usuario{% endblock %}
+{% block page_subtitle %}Alta de nuevos usuarios del sistema{% endblock %}
+
+{% block body %}
+<div class="page-head">
+    <div>
+        <h2>Registro de Usuarios</h2>
+        <p>Creá una cuenta con acceso al sistema y sus módulos.</p>
+    </div>
+    <div class="page-head-actions">
+        <a class="btn btn-outline-secondary" href="{{ path('listadoUsuario') }}">Volver al listado</a>
+    </div>
+</div>
+
+<div class="card form-card">
+    <div class="card-body">
+        {{ form_start(form, {'attr': {'novalidate': 'novalidate'}}) }}
+
+            <div class="form-section-title">Datos del usuario</div>
+            <div class="row">
+                <div class="col-md-6">
+                    {{ form_row(form.nombre, {'attr': {'placeholder': 'Ingrese nombre'}}) }}
+                </div>
+                <div class="col-md-6">
+                    {{ form_row(form.apellido, {'attr': {'placeholder': 'Ingrese apellido'}}) }}
+                </div>
+                <div class="col-md-6">
+                    {{ form_row(form.email, {'attr': {'placeholder': 'correo@empresa.com'}}) }}
+                </div>
+                <div class="col-md-6">
+                    {{ form_row(form.password, {'attr': {'placeholder': 'Ingrese una contraseña'}}) }}
+                </div>
+            </div>
+
+            <div class="form-actions">
+                {{ form_widget(form.submit, {'attr': {'class': 'btn btn-primary'}}) }}
+                <a class="btn btn-light" href="{{ path('listadoUsuario') }}">Cancelar</a>
+            </div>
+
+        {{ form_end(form) }}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,64 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Trabajo por cliente{% endblock %}
+
+{% block body %}
+<div class="page-head">
+    <div>
+        <h2>Trabajo por cliente</h2>
+        <p>Cargá horas de trabajo y consultá el detalle registrado para cada cliente.</p>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header card-header-row">
+        <span>Clientes registrados</span>
+        <span class="badge badge-soft-blue">{{ clientes|length }} en total</span>
+    </div>
+
+    <div class="table-responsive">
+        <table {% if clientes|length > 0 %}data-datatable{% endif %} class="table">
+            <thead>
+                <tr>
+                    <th>Cliente</th>
+                    <th>Email</th>
+                    <th data-orderable="false">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for cliente in clientes %}
+                    <tr>
+                        <td>
+                            <div class="font-weight-bold">{{ cliente.nombre }} {{ cliente.apellido }}</div>
+                            <div class="text-muted small">Cliente #{{ cliente.id }}</div>
+                        </td>
+                        <td>
+                            <div>{{ cliente.email ?: '—' }}</div>
+                            {% if cliente.email2 %}
+                                <div class="text-muted small">{{ cliente.email2 }}</div>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="table-actions">
+                                <a href="{{ path('registroDetalleHoras', {'id': cliente.id}) }}" class="btn btn-sm btn-success">Cargar trabajo</a>
+                                {% if cliente.detallesHoras|length > 0 %}
+                                    <a href="{{ path('detalleHorasCliente', {'id': cliente.id}) }}" class="btn btn-sm btn-info">Ver trabajo</a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="3">
+                            <div class="empty-state">
+                                <h5>Sin clientes registrados</h5>
+                                <p>Creá un cliente para comenzar a cargar horas de trabajo.</p>
+                            </div>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

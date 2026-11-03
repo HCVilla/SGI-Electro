@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}SGI Electro{% endblock %}</title>
+
+    {% block stylesheets %}
+        <link rel="stylesheet" href="{{ asset('Styles/bootstrap-4/css/bootstrap.min.css') }}">
+        <link rel="stylesheet" href="{{ asset('Styles/gijgo-combined-1.9.11/css/gijgo.css') }}">
+        <link rel="stylesheet" href="{{ asset('Styles/bootstrap-4/css/dataTables.bootstrap4.min.css') }}">
+        <link rel="stylesheet" href="{{ asset('Styles/css/sgi.css') }}?v={{ asset_version('Styles/css/sgi.css') }}">
+
+        <script src="{{ asset('Styles/bootstrap-4/js/jquery-3.3.1.min.js') }}"></script>
+        <script src="{{ asset('Styles/bootstrap-4/js/bootstrap.bundle.min.js') }}"></script>
+        <script src="{{ asset('Styles/bootstrap-4/js/jquery.dataTables.min.js') }}"></script>
+        <script src="{{ asset('Styles/bootstrap-4/js/dataTables.bootstrap4.min.js') }}"></script>
+        <script src="{{ asset('Styles/gijgo-combined-1.9.11/js/gijgo.js') }}"></script>
+        <script src="{{ asset('Styles/gijgo-combined-1.9.11/js/messages/messages.es-es.js') }}"></script>
+        <script>
+            // Todos los calendarios (Gijgo) se muestran en español y la semana empieza el lunes.
+            (function () {
+                if (typeof gj === 'undefined' || !gj.datepicker || !gj.datepicker.config) {
+                    return;
+                }
+
+                gj.datepicker.config.base.locale = 'es-es';
+                gj.datepicker.config.base.weekStartDay = 1;
+            })();
+        </script>
+    {% endblock %}
+</head>
+
+{% set ruta = app.request.attributes.get('_route') %}
+{% set usuario = app.user %}
+{% import 'partials/_icons.html.twig' as icons %}
+
+<body class="{{ usuario ? 'sgi-app' : 'sgi-guest' }}">
+<div class="{{ usuario ? 'app-shell' : 'guest-shell' }}">
+
+    {% if usuario %}
+        {% set enUsuarios = ruta in ['registroUsuario', 'listadoUsuario', 'listadoUsuarioGasto', 'listadoUsuarioEntrada', 'listadoUsuarioValorHora'] %}
+        {% set enClientes = ruta in ['registroCliente', 'listadoCliente', 'trabajoCliente', 'registroDireccionCliente', 'registroSubdivisionCliente'] %}
+        {% set enGastos = ruta in ['listadoClienteGastos', 'registroGasto', 'gastosPorCliente', 'entradasPorUsuario', 'registroEntrada'] %}
+        {% set enInformes = ruta in ['informeClienteHorasForm', 'informeBalanceForm', 'informeBalanceFormValorUsu', 'informeBalanceMensual', 'informeHorasCliente'] %}
+
+        <aside class="app-sidebar" id="appSidebar">
+            <a class="sgi-brand" href="{{ path('inicioSGI') }}">
+                <span class="sgi-brand-mark">{{ icons.i('bolt') }}</span>
+                <span class="sgi-brand-text">
+                    <strong>SGI Electro</strong>
+                    <span>Gestión integral</span>
+                </span>
+            </a>
+
+            <nav class="sidebar-nav">
+                <div class="sidebar-section">Principal</div>
+                <a class="sidebar-link {{ ruta in ['homepage', 'inicioSGI', 'home'] ? 'active' : '' }}" href="{{ path('inicioSGI') }}">
+                    {{ icons.i('home') }} <span>Panel principal</span>
+                </a>
+
+                <div class="sidebar-section">Gestión</div>
+
+                <a class="sidebar-link {{ enUsuarios ? 'active' : '' }}" data-toggle="collapse" href="#navUsuarios" role="button" aria-expanded="{{ enUsuarios ? 'true' : 'false' }}" aria-controls="navUsuarios">
+                    {{ icons.i('users') }} <span>Usuarios</span> <span class="sgi-caret">&#9662;</span>
+                </a>
+                <div class="collapse {{ enUsuarios ? 'show' : '' }}" id="navUsuarios">
+                    <div class="sidebar-submenu">
+                        <a class="sidebar-link" href="{{ path('registroUsuario') }}">Nuevo usuario</a>
+                        <a class="sidebar-link" href="{{ path('listadoUsuario') }}">Listado de usuarios</a>
+                    </div>
+                </div>
+
+                <a class="sidebar-link {{ enClientes ? 'active' : '' }}" data-toggle="collapse" href="#navClientes" role="button" aria-expanded="{{ enClientes ? 'true' : 'false' }}" aria-controls="navClientes">
+                    {{ icons.i('briefcase') }} <span>Clientes</span> <span class="sgi-caret">&#9662;</span>
+                </a>
+                <div class="collapse {{ enClientes ? 'show' : '' }}" id="navClientes">
+                    <div class="sidebar-submenu">
+                        <a class="sidebar-link" href="{{ path('registroCliente') }}">Nuevo cliente</a>
+                        <a class="sidebar-link" href="{{ path('listadoCliente') }}">Listado de clientes</a>
+                        <a class="sidebar-link" href="{{ path('trabajoCliente') }}">Trabajo realizado</a>
+                    </div>
+                </div>
+
+                <a class="sidebar-link {{ enGastos ? 'active' : '' }}" data-toggle="collapse" href="#navGastos" role="button" aria-expanded="{{ enGastos ? 'true' : 'false' }}" aria-controls="navGastos">
+                    {{ icons.i('wallet') }} <span>Gastos y entradas</span> <span class="sgi-caret">&#9662;</span>
+                </a>
+                <div class="collapse {{ enGastos ? 'show' : '' }}" id="navGastos">
+                    <div class="sidebar-submenu">
+                        <a class="sidebar-link" href="{{ path('listadoClienteGastos') }}">Gasto de cliente</a>
+                        <a class="sidebar-link" href="{{ path('listadoUsuarioGasto') }}">Gasto de usuario</a>
+                        <a class="sidebar-link" href="{{ path('listadoUsuarioEntrada') }}">Entradas</a>
+                    </div>
+                </div>
+
+                <div class="sidebar-section">Análisis</div>
+
+                <a class="sidebar-link {{ enInformes ? 'active' : '' }}" data-toggle="collapse" href="#navInformes" role="button" aria-expanded="{{ enInformes ? 'true' : 'false' }}" aria-controls="navInformes">
+                    {{ icons.i('chart') }} <span>Informes</span> <span class="sgi-caret">&#9662;</span>
+                </a>
+                <div class="collapse {{ enInformes ? 'show' : '' }}" id="navInformes">
+                    <div class="sidebar-submenu">
+                        <a class="sidebar-link" href="{{ path('informeClienteHorasForm') }}">Resumen de cuenta</a>
+                        <a class="sidebar-link" href="{{ path('informeBalanceForm') }}">Balance mensual</a>
+                    </div>
+                </div>
+
+                <a class="sidebar-link {{ ruta == 'resumenesCliente' ? 'active' : '' }}" href="{{ path('resumenesCliente') }}">
+                    {{ icons.i('file') }} <span>Resúmenes</span>
+                </a>
+
+                <div class="sidebar-section">Cuenta</div>
+                <a class="sidebar-link sidebar-link-danger" href="{{ path('logout') }}">
+                    {{ icons.i('logout') }} <span>Cerrar sesión</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div>SGI Electro · v{{ app_version }}</div>
+                <div>{{ app_author }}</div>
+            </div>
+        </aside>
+
+        <div class="app-sidebar-overlay" id="sidebarOverlay"></div>
+    {% endif %}
+
+    <div class="{{ usuario ? 'app-main' : 'guest-main-wrapper' }}">
+
+        {% if usuario %}
+            <header class="app-topbar">
+                <button class="sidebar-toggle" type="button" id="sidebarToggle" aria-label="Abrir menú">
+                    {{ icons.i('menu') }}
+                </button>
+
+                <div class="topbar-heading">
+                    <h1>{% block page_title %}{{ block('title') }}{% endblock %}</h1>
+                    <p class="topbar-subtitle">{% block page_subtitle %}Sistema de Gestión Integral{% endblock %}</p>
+                </div>
+
+                <div class="topbar-actions">
+                    <a class="btn btn-sm btn-light btn-icon d-none d-md-inline-flex" href="{{ path('inicioSGI') }}">
+                        {{ icons.i('home') }} <span>Inicio</span>
+                    </a>
+
+                    <div class="dropdown">
+                        <a class="user-chip dropdown-toggle" href="#" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                            <span class="avatar-circle">{{ (usuario.nombre|default('U'))|slice(0, 1) }}{{ (usuario.apellido|default(''))|slice(0, 1) }}</span>
+                            <span class="text-left">
+                                <span class="user-chip-name">{{ usuario.nombre|default(usuario.email) }} {{ usuario.apellido|default('') }}</span>
+                                <span class="user-chip-role">{{ 'ROLE_ADMIN' in usuario.roles ? 'Administrador' : 'Usuario' }}</span>
+                            </span>
+                        </a>
+                        <div class="dropdown-menu dropdown-menu-right shadow-sm">
+                            <div class="px-3 py-2">
+                                <div class="font-weight-bold small">{{ usuario.nombre|default(usuario.email) }} {{ usuario.apellido|default('') }}</div>
+                                <div class="text-muted small">{{ usuario.email }}</div>
+                            </div>
+                            <div class="dropdown-divider"></div>
+                            <a class="dropdown-item" href="{{ path('inicioSGI') }}">Panel principal</a>
+                            <a class="dropdown-item text-danger" href="{{ path('logout') }}">Cerrar sesión</a>
+                        </div>
+                    </div>
+                </div>
+            </header>
+        {% endif %}
+
+        <main class="{{ usuario ? 'app-content' : 'guest-main' }}">
+            {% if usuario %}
+                {% for label, messages in app.flashes %}
+                    {% for message in messages %}
+                        <div class="alert alert-{{ label }} alert-dismissible fade show" role="alert">
+                            {{ message }}
+                            <button type="button" class="close" data-dismiss="alert" aria-label="Cerrar">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+                    {% endfor %}
+                {% endfor %}
+            {% endif %}
+
+            {% block body %}{% endblock %}
+        </main>
+
+        {% if usuario %}
+            <footer class="app-footer">
+                <span><strong>SGI Electro</strong> · Versión {{ app_version }}</span>
+                <span>Desarrollado por <strong>{{ app_author }}</strong></span>
+                <span>{{ 'now'|date('d/m/Y') }}</span>
+            </footer>
+        {% else %}
+            <footer class="guest-footer">
+                <span><strong>SGI Electro</strong> · Versión {{ app_version }}</span>
+                <span class="dot">•</span>
+                <span>Desarrollado por <strong>{{ app_author }}</strong></span>
+                <span class="dot">•</span>
+                <span>{{ 'now'|date('d/m/Y') }}</span>
+            </footer>
+        {% endif %}
+
+    </div>
+</div>
+
+{% block javascripts %}{% endblock %}
+
+<script>
+(function () {
+    var body = document.body;
+    var toggle = document.getElementById('sidebarToggle');
+    var overlay = document.getElementById('sidebarOverlay');
+
+    function closeSidebar() {
+        body.classList.remove('sidebar-open');
+    }
+
+    if (toggle) {
+        toggle.addEventListener('click', function () {
+            body.classList.toggle('sidebar-open');
+        });
+    }
+
+    if (overlay) {
+        overlay.addEventListener('click', closeSidebar);
+    }
+
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape') {
+            closeSidebar();
+        }
+    });
+
+    document.querySelectorAll('.app-sidebar .sidebar-link[href]:not([data-toggle])').forEach(function (link) {
+        link.addEventListener('click', function () {
+            if (window.innerWidth < 992) {
+                closeSidebar();
+            }
+        });
+    });
+})();
+
+(function ($) {
+    if (!$ || !$.fn || !$.fn.DataTable) {
+        return;
+    }
+
+    $(function () {
+        $('table[data-datatable]').each(function () {
+            if ($.fn.DataTable.isDataTable(this)) {
+                return;
+            }
+
+            var table = $(this);
+            var orderColumn = table.attr('data-order-column');
+            var options = {
+                pageLength: 10,
+                autoWidth: false,
+                lengthMenu: [[10, 25, 50, -1], [10, 25, 50, 'Todos']],
+                language: {
+                    emptyTable: 'No hay información',
+                    info: 'Mostrando _START_ a _END_ de _TOTAL_ registros',
+                    infoEmpty: 'Mostrando 0 a 0 de 0 registros',
+                    infoFiltered: '(filtrado de _MAX_ registros)',
+                    lengthMenu: 'Mostrar _MENU_ registros',
+                    loadingRecords: 'Cargando...',
+                    processing: 'Procesando...',
+                    search: '',
+                    zeroRecords: 'Sin resultados encontrados',
+                    paginate: {
+                        first: 'Primero',
+                        last: 'Último',
+                        next: 'Siguiente',
+                        previous: 'Anterior'
+                    }
+                },
+                initComplete: function () {
+                    $(this).closest('.dataTables_wrapper')
+                        .find('.dataTables_filter input')
+                        .attr('placeholder', 'Buscar...')
+                        .attr('aria-label', 'Buscar en la tabla');
+                }
+            };
+
+            if (typeof orderColumn !== 'undefined' && orderColumn !== '') {
+                options.order = [[parseInt(orderColumn, 10), 'desc']];
+            }
+
+            table.DataTable(options);
+        });
+    });
+})(window.jQuery);
+</script>
+</body>
+</html>

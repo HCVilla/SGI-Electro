@@ -1,0 +1,207 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Informe de Horas por Cliente{% endblock %}
+
+{% block body %}
+<div class="page-head">
+    <div>
+        <h2>Informe de horas por cliente</h2>
+        <p>{% if cliente %}Cliente: {{ cliente.nombre }} {{ cliente.apellido }} · {% endif %}Filtrá por rango de fechas y cliente para generar el informe con el valor hora de cada usuario.</p>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">Filtros de búsqueda</div>
+    <div class="card-body">
+        <form name="informe_horas_cliente_form" method="post" novalidate="novalidate">
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <label for="informe_horas_cliente_form_fecha1">Fecha inicio</label>
+                        <input type="text" class="form-control" id="informe_horas_cliente_form_fecha1" name="informe_horas_cliente_form_fecha1" placeholder="dd/mm/aaaa" autocomplete="off">
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <label for="informe_horas_cliente_form_fecha2">Fecha fin</label>
+                        <input type="text" class="form-control" id="informe_horas_cliente_form_fecha2" name="informe_horas_cliente_form_fecha2" placeholder="dd/mm/aaaa" autocomplete="off">
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <label for="informe_horas_cliente_form_cliente">Cliente</label>
+                        <select class="form-control" id="informe_horas_cliente_form_cliente" name="informe_horas_cliente_form_cliente">
+                            {% for unCliente in clientes %}
+                                <option value="{{ unCliente.id }}">{{ unCliente.nombre }} {{ unCliente.apellido }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" id="informe_horas_cliente_form_submit" name="informe_horas_cliente_form[submit]" class="btn btn-primary">Generar informe</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% if totalHorasCliente %}
+
+<div class="section-title mt-4">
+    <h3>Resultado del informe</h3>
+    <a href="{{ path('listadoClientePdf', {'fecha1': fecha_1, 'fecha2': fecha_2, 'cliente_id': cliente.id}) }}" class="btn btn-outline-secondary btn-sm">Descargar PDF</a>
+</div>
+
+<div class="card">
+    <div class="card-header">Jornada laboral</div>
+    <div class="table-responsive">
+        <table class="table table-report">
+            <thead>
+                <tr>
+                    <th>Cantidad horas</th>
+                    <th>Día</th>
+                    <th>Detalle trabajo</th>
+                    <th>Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% set total = 0 %}
+                {% for conj in Conj_por_secciones %}
+                    <tr class="bg-light">
+                        <td colspan="4"><span class="font-weight-bold">{{ conj['seccion'] }}</span></td>
+                    </tr>
+
+                    {% set totalHoraSeccion = 0 %}
+                    {% set totalGastoSeccion = 0 %}
+
+                    {% set detalle = conj['detalle'] %}
+                    {% for det in detalle %}
+                        {% if det['detalle']['tipo'] == 'Hora' %}
+                            <tr>
+                                <td>{{ det['detalle']['det'].cantHoras }}</td>
+                                <td>{{ det['detalle']['det'].creado|date("d/m/Y") }}</td>
+                                <td>{{ det['detalle']['det'].detalleTrabajo }}</td>
+                                <td>{{ det['detalle']['det'].cantHoras * det['detalle']['det'].usuario.valoresHora[0].valor }}</td>
+                                {% set totalHoraSeccion = totalHoraSeccion + det['detalle']['det'].cantHoras * det['detalle']['det'].usuario.valoresHora[0].valor %}
+                            </tr>
+                        {% else %}
+                            {% set totalGastoSeccion = totalGastoSeccion + det['detalle']['det'].monto %}
+                        {% endif %}
+                    {% endfor %}
+                    {% set total = total + totalHoraSeccion + totalGastoSeccion %}
+                    <tr>
+                        <td class="font-weight-bold">Total sección</td>
+                        <td></td>
+                        <td></td>
+                        <td class="font-weight-bold">${{ totalHoraSeccion }}</td>
+                    </tr>
+                {% endfor %}
+
+                <tr class="bg-light">
+                    <td class="font-weight-bold">Total horas trabajadas</td>
+                    <td></td>
+                    <td></td>
+                    <td class="font-weight-bold">${{ total }}</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card mt-4">
+    <div class="card-header">Gastos</div>
+    <div class="table-responsive">
+        <table class="table table-report">
+            <thead>
+                <tr>
+                    <th>Día</th>
+                    <th>Detalle gasto</th>
+                    <th>Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% set total = 0 %}
+                {% for seccion in secciones %}
+                    {% set seccionId = seccion.id %}
+                    <tr class="bg-light">
+                        <td colspan="3"><span class="font-weight-bold">{{ seccion.nombre }}</span></td>
+                    </tr>
+                    {% set totalSeccion = 0 %}
+                    {% for gasto in gastos %}
+                        {% if gasto.subdivisionCliente and seccionId == gasto.subdivisionCliente.id %}
+                            <tr>
+                                <td>{{ gasto.fechaGasto|date("d/m/Y") }}</td>
+                                <td>{{ gasto.detalle }}</td>
+                                <td>{{ gasto.monto }}</td>
+                                {% set totalSeccion = totalSeccion + gasto.monto %}
+                            </tr>
+                        {% endif %}
+                    {% endfor %}
+                    <tr>
+                        <td class="font-weight-bold">Gasto por sección</td>
+                        <td></td>
+                        <td class="font-weight-bold">${{ totalSeccion }}</td>
+                        {% set total = total + totalSeccion %}
+                    </tr>
+                {% endfor %}
+                <tr class="bg-light">
+                    <td class="font-weight-bold">Total de gastos</td>
+                    <td></td>
+                    <td class="font-weight-bold">${{ total }}</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card mt-4">
+    <div class="card-header">Pagos realizados</div>
+    <div class="table-responsive">
+        <table class="table table-report">
+            <thead>
+                <tr>
+                    <th>Día</th>
+                    <th>Detalle entrada</th>
+                    <th>Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% set total = 0 %}
+                {% for entrada in entradas %}
+                    <tr>
+                        <td>{{ entrada.fechaEntrada|date("d/m/Y") }}</td>
+                        <td>{{ entrada.detalle }}</td>
+                        <td>{{ entrada.monto }}</td>
+                        {% set total = total + entrada.monto %}
+                    </tr>
+                {% endfor %}
+                <tr class="bg-light">
+                    <td class="font-weight-bold">Total entradas</td>
+                    <td></td>
+                    <td class="font-weight-bold">${{ total }}</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% else %}
+<div class="card mt-4">
+    <div class="card-body">
+        <div class="empty-state">
+            <h5>Sin datos para el informe</h5>
+            <p>Seleccioná un rango de fechas y un cliente para generar el informe de horas.</p>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block javascripts %}
+<script>
+    $('#informe_horas_cliente_form_fecha1').datepicker({ format: 'dd/mm/yyyy' });
+    $('#informe_horas_cliente_form_fecha2').datepicker({ format: 'dd/mm/yyyy' });
+</script>
+{% endblock %}

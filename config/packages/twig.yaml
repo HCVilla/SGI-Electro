@@ -1,0 +1,9 @@
+twig:
+    default_path: '%kernel.project_dir%/templates'
+    debug: '%kernel.debug%'
+    strict_variables: '%kernel.debug%'
+    globals:
+        app_version: '%app_version%'
+        app_author: '%app_author%'
+    form_themes:
+        - 'form/sgi_form_theme.html.twig'

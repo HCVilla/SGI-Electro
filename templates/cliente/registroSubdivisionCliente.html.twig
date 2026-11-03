@@ -1,0 +1,161 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Sectores del Cliente{% endblock %}
+{% block page_subtitle %}Subdivisiones y áreas de trabajo{% endblock %}
+
+{% block body %}
+<div class="page-head">
+    <div>
+        <h2>Sectores del cliente</h2>
+        <p>{{ usuario_nombre }} {{ usuario_apellido }} · Creá y administrá las subdivisiones del cliente.</p>
+    </div>
+    <div class="page-head-actions">
+        <a class="btn btn-light" href="{{ path('listadoCliente') }}">Volver al listado</a>
+    </div>
+</div>
+
+<div class="card form-card">
+    <div class="card-body">
+        {{ form_start(form, {'attr': {'novalidate': 'novalidate'}}) }}
+
+            <div class="form-section-title">Nuevo sector</div>
+            <div class="row">
+                <div class="col-md-4">
+                    {{ form_row(form.nombre, {'attr': {'placeholder': 'Ingrese nombre del sector'}}) }}
+                </div>
+                <div class="col-md-4">
+                    {{ form_row(form.detalle, {'attr': {'placeholder': 'Ingrese detalle'}}) }}
+                </div>
+                <div class="col-md-4">
+                    {{ form_row(form.responsable, {'attr': {'placeholder': 'Personal responsable del sector'}}) }}
+                </div>
+            </div>
+
+            <div class="form-actions">
+                {{ form_widget(form.submit, {'attr': {'class': 'btn btn-primary'}}) }}
+                <a class="btn btn-light" href="{{ path('listadoCliente') }}">Cancelar</a>
+            </div>
+
+        {{ form_end(form) }}
+    </div>
+</div>
+
+<div class="card mt-4">
+    <div class="card-header card-header-row">
+        <span>Sectores registrados</span>
+        <span class="badge badge-soft-blue">{{ subdivisionesCliente|length }} en total</span>
+    </div>
+
+    <div class="table-responsive">
+        <table {% if subdivisionesCliente|length > 0 %}data-datatable data-order-column="3"{% endif %} class="table">
+            <thead>
+                <tr>
+                    <th>Nombre</th>
+                    <th>Detalle</th>
+                    <th>Responsable</th>
+                    <th>Creado</th>
+                    <th data-orderable="false">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for sub in subdivisionesCliente %}
+                    <tr>
+                        <td class="font-weight-bold">{{ sub.nombre }}</td>
+                        <td>{{ sub.detalle ?: '—' }}</td>
+                        <td>{{ sub.responsable ?: '—' }}</td>
+                        <td data-order="{{ sub.creado|date('Y-m-d') }}">{{ sub.creado|date('d/m/Y') }}</td>
+                        <td>
+                            <div class="table-actions">
+                                <button type="button" data-id="{{ sub.id }}" data-nombre="{{ sub.nombre }}" class="btn btn-sm btn-primary btn-editar">Editar</button>
+                                <a href="{{ path('eliminarSubdivision', {'id': sub.id, 'idcliente': cliente.id}) }}" class="btn btn-sm btn-danger">Borrar</a>
+                            </div>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="5">
+                            <div class="empty-state">
+                                <h5>Sin sectores registrados</h5>
+                                <p>Creá el primer sector para organizar el trabajo del cliente.</p>
+                            </div>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Modal para editar el sector -->
+<div class="modal fade" id="modal-editar" tabindex="-1" role="dialog" aria-labelledby="modalEditarSectorLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalEditarSectorLabel">Editar sector</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <form action="{{ path('editarSubdivision') }}" method="post">
+                <div class="modal-body">
+                    <input type="hidden" id="id" name="id" value="">
+                    <input type="hidden" id="id_cliente" name="id_cliente" value="{{ cliente.id }}">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label for="nombre_edit">Nombre</label>
+                                <input class="form-control" id="nombre_edit" name="nombre_edit">
+                            </div>
+                        </div>
+                        <div class="col-md-8">
+                            <div class="form-group">
+                                <label for="detalle_edit">Detalle</label>
+                                <textarea class="form-control" id="detalle_edit" name="detalle_edit" rows="2"></textarea>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group mb-0">
+                                <label for="responsable_edit">Responsable</label>
+                                <input class="form-control" id="responsable_edit" name="responsable_edit">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+<script>
+$(document).ready(function () {
+    $('#modal-editar').modal({
+        backdrop: 'static',
+        keyboard: false,
+        show: false,
+    });
+
+    $('.btn-editar').on('click', function () {
+        var titulo = 'Editar sector';
+        $.ajax({
+            method: 'POST',
+            url: '{{ path('jsonEditarSubdivision') }}',
+            dataType: 'json',
+            data: { id: $(this).data('id'), nombre: $(this).data('nombre') }
+        }).done(function (data) {
+            $('#modal-editar').find('.modal-title').html(titulo);
+            $('#modal-editar').find('#id').val(data.id);
+            $('#modal-editar').find('#nombre_edit').val(data.nombre);
+            $('#modal-editar').find('#detalle_edit').val(data.detalle);
+            $('#modal-editar').find('#responsable_edit').val(data.responsable);
+            $('#modal-editar').modal('show');
+        });
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,122 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Panel principal{% endblock %}
+{% block page_subtitle %}Resumen general de la gestión{% endblock %}
+
+{% block body %}
+{% import 'partials/_icons.html.twig' as icons %}
+
+<section class="hero-panel">
+    <div class="hero-eyebrow">Hoy · {{ 'now'|date('d/m/Y') }}</div>
+    <h2>Hola, {{ app.user.nombre|default(app.user.email) }}</h2>
+    <p>Este es el estado actual de tu sistema. Desde acá podés acceder a los módulos, cargar trabajo diario y revisar la información de tus clientes.</p>
+
+    <div class="hero-actions">
+        <a class="btn btn-primary btn-icon" href="{{ path('registroCliente') }}">
+            {{ icons.i('plus') }} <span>Nuevo cliente</span>
+        </a>
+        <a class="btn btn-light btn-icon" href="{{ path('trabajoCliente') }}">
+            {{ icons.i('clock') }} <span>Cargar trabajo</span>
+        </a>
+    </div>
+
+    <div class="hero-meta">
+        <span class="hero-pill">Gastos del mes · <strong>{{ stats.gastosMes|number_format(2, ',', '.') }}</strong></span>
+        <span class="hero-pill">Trabajos registrados · <strong>{{ stats.trabajos }}</strong></span>
+    </div>
+</section>
+
+<div class="stat-grid">
+    <article class="stat-card">
+        <div class="stat-icon is-blue">{{ icons.i('briefcase') }}</div>
+        <div class="stat-body">
+            <span class="stat-label">Clientes</span>
+            <span class="stat-value">{{ stats.clientes }}</span>
+            <span class="stat-hint">Cuentas activas en el sistema</span>
+        </div>
+    </article>
+
+    <article class="stat-card">
+        <div class="stat-icon is-green">{{ icons.i('users') }}</div>
+        <div class="stat-body">
+            <span class="stat-label">Usuarios</span>
+            <span class="stat-value">{{ stats.usuarios }}</span>
+            <span class="stat-hint">Personas con acceso registradas</span>
+        </div>
+    </article>
+
+    <article class="stat-card">
+        <div class="stat-icon is-amber">{{ icons.i('clock') }}</div>
+        <div class="stat-body">
+            <span class="stat-label">Trabajos</span>
+            <span class="stat-value">{{ stats.trabajos }}</span>
+            <span class="stat-hint">Registros de horas cargados</span>
+        </div>
+    </article>
+
+    <article class="stat-card">
+        <div class="stat-icon is-violet">{{ icons.i('trending-up') }}</div>
+        <div class="stat-body">
+            <span class="stat-label">Horas cargadas</span>
+            <span class="stat-value">{{ stats.horas|number_format(1, ',', '.') }}</span>
+            <span class="stat-hint">Total histórico de horas</span>
+        </div>
+    </article>
+</div>
+
+<div class="section-title">
+    <h3>Accesos rápidos</h3>
+    <span>Módulos del sistema</span>
+</div>
+
+<div class="quick-grid">
+    <a class="quick-card" href="{{ path('listadoUsuario') }}">
+        <span class="quick-icon">{{ icons.i('users') }}</span>
+        <span>
+            <h4>Usuarios</h4>
+            <p>Altas, listado y administración del equipo.</p>
+        </span>
+    </a>
+
+    <a class="quick-card" href="{{ path('listadoCliente') }}">
+        <span class="quick-icon">{{ icons.i('briefcase') }}</span>
+        <span>
+            <h4>Clientes</h4>
+            <p>Datos, contactos y cuentas de tus clientes.</p>
+        </span>
+    </a>
+
+    <a class="quick-card" href="{{ path('trabajoCliente') }}">
+        <span class="quick-icon">{{ icons.i('clock') }}</span>
+        <span>
+            <h4>Trabajo diario</h4>
+            <p>Cargá las horas y el detalle del trabajo.</p>
+        </span>
+    </a>
+
+    <a class="quick-card" href="{{ path('listadoClienteGastos') }}">
+        <span class="quick-icon">{{ icons.i('wallet') }}</span>
+        <span>
+            <h4>Gastos</h4>
+            <p>Gastos por cliente y movimientos de entrada.</p>
+        </span>
+    </a>
+
+    <a class="quick-card" href="{{ path('informeBalanceForm') }}">
+        <span class="quick-icon">{{ icons.i('chart') }}</span>
+        <span>
+            <h4>Informes</h4>
+            <p>Balance mensual y resumen de cuenta.</p>
+        </span>
+    </a>
+
+    <a class="quick-card" href="{{ path('resumenesCliente') }}">
+        <span class="quick-icon">{{ icons.i('file') }}</span>
+        <span>
+            <h4>Resúmenes</h4>
+            <p>Consultá los resúmenes generados por cliente.</p>
+        </span>
+    </a>
+</div>
+
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Registrar Gasto{% endblock %}
+{% block page_subtitle %}Movimientos de gasto del usuario{% endblock %}
+
+{% block body %}
+<div class="page-head">
+    <div>
+        <h2>Registrar gasto</h2>
+        <p>Cargá el detalle, el monto y la fecha del gasto del usuario.</p>
+    </div>
+    <div class="page-head-actions">
+        <a class="btn btn-light" href="{{ path('listadoUsuarioGasto') }}">Volver</a>
+    </div>
+</div>
+
+<div class="card form-card">
+    <div class="card-body">
+        {{ form_start(form, {'attr': {'novalidate': 'novalidate'}}) }}
+
+            <div class="form-section-title">Datos del gasto</div>
+            <div class="row">
+                <div class="col-md-8">
+                    {{ form_row(form.detalle, {'attr': {'placeholder': 'Ingrese detalle del gasto'}}) }}
+                </div>
+                <div class="col-md-4">
+                    {{ form_row(form.monto, {'attr': {'placeholder': 'Ingrese monto'}}) }}
+                </div>
+                <div class="col-md-4">
+                    {{ form_row(form.fecha_gasto) }}
+                </div>
+            </div>
+
+            <div class="form-actions">
+                {{ form_widget(form.submit, {'attr': {'class': 'btn btn-primary'}}) }}
+                <a class="btn btn-light" href="{{ path('listadoUsuarioGasto') }}">Cancelar</a>
+            </div>
+
+        {{ form_end(form) }}
+    </div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+<script>
+    $(document).ready(function () {
+        $('.js-datepicker').datepicker({ format: 'yyyy-mm-dd' });
+    });
+</script>
+{% endblock %}

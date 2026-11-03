@@ -1,0 +1,150 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Valores hora{% endblock %}
+
+{% block body %}
+
+<div class="page-head">
+    <div>
+        <h2>Valores hora</h2>
+        <p>{{ usuario.nombre }} {{ usuario.apellido }} · Historial de valores cargados.</p>
+    </div>
+    <div class="page-head-actions">
+        <a class="btn btn-light" href="{{ path('listadoUsuarioValorHora') }}">Volver</a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header card-header-row">
+        <span>Valores registrados</span>
+        <span class="badge badge-soft-blue">{{ valoresHora|length }} en total</span>
+    </div>
+
+    <div class="table-responsive">
+        <table {% if valoresHora|length > 0 %}id="example"{% endif %} class="table">
+            <thead>
+                <tr>
+                    <th>Valor</th>
+                    <th>Observación</th>
+                    <th>Creado</th>
+                    <th data-orderable="false">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for valor in valoresHora %}
+                    <tr>
+                        <td class="font-weight-bold">{{ valor.valor }}</td>
+                        <td>{{ valor.observacion ?: '—' }}</td>
+                        <td data-order="{{ valor.creado|date('Y-m-d') }}">{{ valor.creado|date("d/m/Y") }}</td>
+                        <td>
+                            <div class="table-actions">
+                                <button type="button" data-id="{{ valor.id }}" data-id-usuario="{{ usuario.id }}" class="btn btn-sm btn-danger btn-eliminar">Borrar</button>
+                            </div>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="4">
+                            <div class="empty-state">
+                                <h5>Sin valores registrados</h5>
+                                <p>Este usuario todavía no tiene valores hora cargados.</p>
+                            </div>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+        
+        
+        
+<!-- Modal para ELIMINAR DetalleHora-->
+
+    <div class="modal fade" id="modal-eliminar">
+        <div class="modal-dialog" role="document">
+        <div class="modal-content">
+
+        <!-- Modal Header -->
+        <div class="modal-header">
+            <h5 class="modal-title" id="modalLabel">Eliminar</h5>
+            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+            </button>
+	</div>
+
+        <!-- Modal body -->
+        <div class="modal-body">
+            <form action="{{ path('eliminarValorHora') }}" method="post">
+                <input type="hidden" id="id" name="id" value="">
+                <input type="hidden" id="id_usuario" name="id_usuario" value="">
+                <p class="mb-0">¿Está seguro de que querés eliminar este valor hora? Esta acción no se puede deshacer.</p>
+                <div class="modal-footer px-0 pb-0">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-danger">Eliminar</button>
+                </div>
+            </form>
+        </div>
+        <!-- Modal footer -->
+
+        </div>
+        </div>
+    </div>           
+<!-- Fin Modal para ELIMINAR DetalleHora-->        
+
+{% endblock %}
+
+{% block javascripts %}
+<script>
+$(document).ready(function() {
+	$('#modal-eliminar').modal({
+		backdrop: 'static',
+		keyboard: false,
+		show: false,
+	});
+	
+	$('.btn-eliminar').on('click', function(elem){
+            var titulo = 'Eliminar';
+            //$('#modal-eliminar').find('.modal-body').html('');
+            $.ajax({
+                method: "POST",
+                url: '{{ path('jsonEliminarValorHora') }}',
+				dataType: 'json',
+                data: { id: $(this).data('id'), id_usuario: $(this).data('id-usuario')}
+            }).done(function( data ) {
+                $('#modal-eliminar').find('.modal-title').html(titulo);
+                $('#modal-eliminar').find('#id').val(data.id);
+                $('#modal-eliminar').find('#id_usuario').val(data.id_usuario);
+                $("#modal-eliminar").modal('show');
+            });
+        });
+});
+$(document).ready(function() {
+            $('#example').DataTable(
+                    {
+                order: [[2, 'desc']],
+                language: {
+                "decimal": "",
+                "emptyTable": "No hay información",
+                "info": "Mostrando _START_ a _END_ de _TOTAL_ registros",
+                "infoEmpty": "Mostrando 0 a 0 de 0 registros",
+                "infoFiltered": "(filtrado de _MAX_ registros)",
+                "infoPostFix": "",
+                "thousands": ",",
+                "lengthMenu": "Mostrar _MENU_ registros",
+                "loadingRecords": "Cargando...",
+                "processing": "Procesando...",
+                "search": "Buscar:",
+                "zeroRecords": "Sin resultados encontrados",
+                "paginate": {
+                    "first": "Primero",
+                    "last": "�ltimo",
+                    "next": "Siguiente",
+                    "previous": "Anterior"
+                }
+                },
+
+            });
+});
+</script>
+{% endblock %}

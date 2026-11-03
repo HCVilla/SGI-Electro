@@ -1,0 +1,60 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Gastos por cliente{% endblock %}
+
+{% block body %}
+<div class="page-head">
+    <div>
+        <h2>Gastos por cliente</h2>
+        <p>Cargá gastos y consultá los movimientos registrados de cada cliente.</p>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header card-header-row">
+        <span>Clientes registrados</span>
+        <span class="badge badge-soft-blue">{{ clientes|length }} en total</span>
+    </div>
+
+    <div class="table-responsive">
+        <table {% if clientes|length > 0 %}data-datatable{% endif %} class="table">
+            <thead>
+                <tr>
+                    <th>Cliente</th>
+                    <th>Email</th>
+                    <th data-orderable="false">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for cliente in clientes %}
+                    <tr>
+                        <td>
+                            <div class="font-weight-bold">{{ cliente.nombre }} {{ cliente.apellido }}</div>
+                            <div class="text-muted small">Cliente #{{ cliente.id }}</div>
+                        </td>
+                        <td>{{ cliente.email ?: '—' }}</td>
+                        <td>
+                            <div class="table-actions">
+                                <a href="{{ path('registroGasto', {'id': cliente.id}) }}" class="btn btn-sm btn-success">Agregar gasto</a>
+                                {% if cliente.gastos|length > 0 %}
+                                    <a href="{{ path('gastoPorCliente', {'id': cliente.id}) }}" class="btn btn-sm btn-info">Ver gastos</a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="3">
+                            <div class="empty-state">
+                                <h5>Sin clientes registrados</h5>
+                                <p>Creá un cliente para comenzar a cargar gastos.</p>
+                            </div>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+                
+{% endblock %}

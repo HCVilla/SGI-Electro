@@ -1,0 +1,40 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Cargar Valor Hora{% endblock %}
+{% block page_subtitle %}Valor de la hora del usuario{% endblock %}
+
+{% block body %}
+<div class="page-head">
+    <div>
+        <h2>Cargar valor hora</h2>
+        <p>{{ usuario.nombre }} {{ usuario.apellido }} · Definí el valor de la hora y una observación.</p>
+    </div>
+    <div class="page-head-actions">
+        <a class="btn btn-light" href="{{ path('listadoUsuarioValorHora') }}">Volver</a>
+    </div>
+</div>
+
+<div class="card form-card">
+    <div class="card-body">
+        {{ form_start(form, {'attr': {'novalidate': 'novalidate'}}) }}
+            <input type="hidden" id="id" name="id" value="{{ usuario.id }}">
+
+            <div class="form-section-title">Datos del valor hora</div>
+            <div class="row">
+                <div class="col-md-4">
+                    {{ form_row(form.valor, {'attr': {'placeholder': 'Ingrese valor de la hora'}}) }}
+                </div>
+                <div class="col-md-8">
+                    {{ form_row(form.observacion, {'attr': {'placeholder': 'Ingrese una observación'}}) }}
+                </div>
+            </div>
+
+            <div class="form-actions">
+                {{ form_widget(form.submit, {'attr': {'class': 'btn btn-primary'}}) }}
+                <a class="btn btn-light" href="{{ path('listadoUsuarioValorHora') }}">Cancelar</a>
+            </div>
+
+        {{ form_end(form) }}
+    </div>
+</div>
+{% endblock %}

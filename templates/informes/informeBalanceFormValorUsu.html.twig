@@ -1,0 +1,180 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Balance General{% endblock %}
+
+{% block body %}
+<div class="page-head">
+    <div>
+        <h2>Balance general</h2>
+        <p>Generá el balance de gastos, horas trabajadas y pagos realizados en un período.</p>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">Filtros de búsqueda</div>
+    <div class="card-body">
+        <form name="balance_form" method="post" novalidate="novalidate">
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <label for="balance_form_fecha1">Fecha inicio</label>
+                        <input type="text" class="form-control" id="balance_form_fecha1" name="balance_form_fecha1" placeholder="dd/mm/aaaa" autocomplete="off">
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <label for="balance_form_fecha2">Fecha fin</label>
+                        <input type="text" class="form-control" id="balance_form_fecha2" name="balance_form_fecha2" placeholder="dd/mm/aaaa" autocomplete="off">
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" id="balance_form_submit" name="balance_form[submit]" class="btn btn-primary">Generar balance</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% if post %}
+<div class="section-title mt-4">
+    <h3>Resultado del balance</h3>
+    <a href="{{ path('balanceGeneral', {'fecha_inicio': fecha_inicio, 'fecha_fin': fecha_fin}) }}" class="btn btn-outline-secondary btn-sm" target="_blank">Descargar balance</a>
+</div>
+
+{% for gastousu in allgastos %}
+    {% set gastos = gastousu['detalle'] %}
+    {% set usuario = gastousu['usuario'] %}
+    {% set total = 0 %}
+    {% if gastos|length > 0 %}
+        <div class="card mt-4">
+            <div class="card-header">Gastos · {{ usuario.nombre }} {{ usuario.apellido }}</div>
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Detalle</th>
+                            <th>Monto</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for gasto in gastos %}
+                            <tr>
+                                <td>{{ gasto.fechaGasto|date("d/m/Y") }}</td>
+                                <td>{{ gasto.detalle }}</td>
+                                <td>{{ gasto.monto }}</td>
+                                {% set total = total + gasto.monto %}
+                            </tr>
+                        {% endfor %}
+                        <tr class="bg-light">
+                            <td class="font-weight-bold">Total gastos</td>
+                            <td></td>
+                            <td class="font-weight-bold">${{ total }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    {% endif %}
+{% endfor %}
+
+{% for horasusu in allhoras %}
+    {% set horas = horasusu['detalle'] %}
+    {% set usuario = horasusu['usuario'] %}
+    {% set total = 0 %}
+    {% if horas|length > 0 %}
+        <div class="card mt-4">
+            <div class="card-header">Jornada laboral · {{ usuario.nombre }} {{ usuario.apellido }}</div>
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Cant. horas</th>
+                            <th>Cliente</th>
+                            <th>Monto diario</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% set totalHorasUsu = 0 %}
+                        {% for hora in horas %}
+                            {% set valorhora = hora.valorHora %}
+                            <tr>
+                                <td>{{ hora.creado|date("d/m/Y") }}</td>
+                                <td>{{ hora.cantHoras }}</td>
+                                {% set totalHorasUsu = totalHorasUsu + hora.cantHoras %}
+                                <td>{{ hora.cliente.nombre }} {{ hora.cliente.apellido }}</td>
+                                <td>{{ hora.cantHoras * valorhora }}</td>
+                                {% set total = total + hora.cantHoras * valorhora %}
+                            </tr>
+                        {% endfor %}
+                        <tr class="bg-light">
+                            <td class="font-weight-bold">Total</td>
+                            <td class="font-weight-bold">{{ totalHorasUsu }}</td>
+                            <td></td>
+                            <td class="font-weight-bold">${{ total }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    {% endif %}
+{% endfor %}
+
+{% for entradausu in allentradas %}
+    {% set entradas = entradausu['detalle'] %}
+    {% set usuario = entradausu['usuario'] %}
+    {% set total = 0 %}
+    {% if entradas|length > 0 %}
+        <div class="card mt-4">
+            <div class="card-header">Pagos realizados · {{ usuario.nombre }} {{ usuario.apellido }}</div>
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Detalle</th>
+                            <th>Monto</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for entrada in entradas %}
+                            <tr>
+                                <td>{{ entrada.fechaEntrada|date("d/m/Y") }}</td>
+                                <td>{{ entrada.detalle }}</td>
+                                <td>{{ entrada.monto }}</td>
+                                {% set total = total + entrada.monto %}
+                            </tr>
+                        {% endfor %}
+                        <tr class="bg-light">
+                            <td class="font-weight-bold">Total entradas</td>
+                            <td></td>
+                            <td class="font-weight-bold">${{ total }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    {% endif %}
+{% endfor %}
+
+{% else %}
+<div class="card mt-4">
+    <div class="card-body">
+        <div class="empty-state">
+            <h5>Sin datos para el balance</h5>
+            <p>Seleccioná un rango de fechas y generá el balance para ver los movimientos.</p>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block javascripts %}
+<script>
+    $('#balance_form_fecha1').datepicker({ format: 'dd/mm/yyyy' });
+    $('#balance_form_fecha2').datepicker({ format: 'dd/mm/yyyy' });
+</script>
+{% endblock %}

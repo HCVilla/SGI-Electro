@@ -1,0 +1,44 @@
+
+###> symfony/framework-bundle ###
+/.env.local
+/.env.local.php
+/.env.*.local
+/public/bundles/
+/var/
+/vendor/
+###< symfony/framework-bundle ###
+
+###> symfony/phpunit-bridge ###
+.phpunit
+/phpunit.xml
+###< symfony/phpunit-bridge ###
+
+###> symfony/web-server-bundle ###
+/.web-server-pid
+###< symfony/web-server-bundle ###
+
+###> phpunit/phpunit ###
+/phpunit.xml
+/.phpunit.cache/
+/.phpunit.result.cache
+###< phpunit/phpunit ###
+
+###> netbeans ###
+/nbproject/
+###< netbeans ###
+
+###> ide ###
+/.idea/
+/.vscode/
+###< ide ###
+
+###> sistema operativo ###
+Thumbs.db
+desktop.ini
+.DS_Store
+###< sistema operativo ###
+
+###> symfony secrets ###
+/config/secrets/*/*.decrypt.private.php
+###< symfony secrets ###
+

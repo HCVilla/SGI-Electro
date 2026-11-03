@@ -1,0 +1,64 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Registro de Clientes{% endblock %}
+{% block page_subtitle %}Alta de nuevos clientes y proveedores{% endblock %}
+
+{% block body %}
+<div class="page-head">
+    <div>
+        <h2>Registro de Cliente</h2>
+        <p>Cargá los datos principales del cliente o proveedor.</p>
+    </div>
+    <div class="page-head-actions">
+        <a class="btn btn-outline-secondary" href="{{ path('listadoCliente') }}">Volver al listado</a>
+    </div>
+</div>
+
+<div class="card form-card">
+    <div class="card-body">
+        {{ form_start(form, {'attr': {'novalidate': 'novalidate'}}) }}
+
+            <div class="form-section-title">Datos generales</div>
+            <div class="row">
+                <div class="col-md-6">
+                    {{ form_row(form.nombre, {'attr': {'placeholder': 'Ingrese nombre'}}) }}
+                </div>
+                <div class="col-md-6">
+                    {{ form_row(form.apellido, {'attr': {'placeholder': 'Ingrese apellido'}}) }}
+                </div>
+                <div class="col-md-4">
+                    {{ form_row(form.edad, {'attr': {'placeholder': 'Ingrese edad'}}) }}
+                </div>
+                <div class="col-md-4">
+                    {{ form_row(form.sexo) }}
+                </div>
+                <div class="col-md-4">
+                    {{ form_row(form.cuit_cuil, {'attr': {'placeholder': 'Ingrese CUIT / CUIL'}}) }}
+                </div>
+            </div>
+
+            <div class="form-section-title">Contacto y clasificación</div>
+            <div class="row">
+                <div class="col-md-6">
+                    {{ form_row(form.email, {'attr': {'placeholder': 'correo@empresa.com'}}) }}
+                </div>
+                <div class="col-md-6">
+                    {{ form_row(form.email2, {'attr': {'placeholder': 'correo alternativo'}}) }}
+                </div>
+                <div class="col-md-6">
+                    {{ form_row(form.tipo) }}
+                </div>
+                <div class="col-md-6">
+                    {{ form_row(form.imagen, {'attr': {'placeholder': 'Ruta o nombre de la imagen'}}) }}
+                </div>
+            </div>
+
+            <div class="form-actions">
+                {{ form_widget(form.submit, {'attr': {'class': 'btn btn-primary'}}) }}
+                <a class="btn btn-light" href="{{ path('listadoCliente') }}">Cancelar</a>
+            </div>
+
+        {{ form_end(form) }}
+    </div>
+</div>
+{% endblock %}

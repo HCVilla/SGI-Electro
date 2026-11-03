@@ -1,0 +1,179 @@
+{% extends 'base_pdf.html.twig' %}
+
+{% block title %}Listado de Clientes{% endblock %}
+ 
+{% block header %}  
+     
+{% endblock %}
+
+{% block body %}
+    
+<head>
+    <style>
+        @page { margin: 180px 25px; margin-bottom: 50px;}
+        
+        table {
+        width: 100%;
+        border: 1px solid #000;
+        }
+        th, td {
+        width: 25%;
+        text-align: left;
+        vertical-align: top;
+
+       border-collapse: collapse;
+        padding: 0.3em;
+        }
+        caption {
+        padding: 0.3em;
+        }
+        .odd th, .odd td , .odd{
+        background: #eee;
+        }
+        #header { position: fixed; left: 0px; top: -180px; width: 100%; height: 180px; }
+        #header img { width: 700px; max-width: 100%; }
+        #footer { position: fixed; left: 0px; bottom: -50px; right: 0px; height: 40px; background-color: lightblue; }
+        #footer .page:after { content: counter(page, upper-roman); }
+      </style>
+</head>
+
+<div id="header">
+    <img src="{{ public_asset_data_uri('Styles/imagenes/prueba.png') }}" alt="fg &amp; jb instalaciones eléctricas">
+</div>
+
+<div id="footer">
+    <p class="page">Pagina </p>
+</div>
+
+<div id="content" style="margin-top: -80px">
+            <table class="table">
+                <tbody style="border: 1px">
+                    <tr>
+                        <th  style="width:60%;">Cliente:&nbsp;{{cliente.nombre}} </th>
+                        
+                        {% set variable = cliente.direcciones %}
+                        {% if variable is empty %}
+                            <th style="width:45%;">Direccion: Sin Direccion</th>                       
+                        {%  else %}
+                            <th  style="width:45%;">Direccion:&nbsp;{{cliente.direcciones[0].calle}}  {{cliente.direcciones[0].nro}}</th>
+                        {% endif %}
+                        
+                        
+                    </tr>
+                    <tr>
+                        <th>Sector: {{sector}}</th>
+                        <th>CUIT:&nbsp;{{cliente.cuitCuil}}</th>
+                        <th>Resumen N°: {{nroresumen}}</th>
+                    </tr>
+                </tbody>
+            </table>
+                    
+            <p></p>
+                    
+            <table class="table" border=2 >
+                <thead class="thead-light">
+                    <tr>
+
+                        <th>Fecha</th>
+                        <th>Detalle </th>
+                        <th>Valor Parcial</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% set total = 0 %}
+                    {% for conj in Conj_por_secciones %}
+                        {% set aux =  conj|length %}
+
+                        {% set totalHoraSeccion = 0 %}
+                        {% set totalGastoSeccion = 0 %}
+                        {% set valorHoraUsu = 0%}
+                        {% set detalle = conj['detalle'] %}
+
+                        <!--<tr class="odd">
+                            <td >Seccion: {{conj['seccion']}}</td>
+                            <td></td><td></td><td class="font-weight-bold">{{totalHoraSeccion + totalGastoSeccion}}</td>
+                        </tr>-->
+                         {% if (detalle|length > 0) %}
+                        <tr><td></td><td style="font-weight: bold">Sector: {{conj['seccion']}}</td></tr>
+                         {% endif %}
+
+                        {%  for det in detalle %}
+
+                        {% set gasto_seccion_dia = 0  %}
+                        {% if (det['detalle']['tipo'] == 'Hora') %}
+
+                            {%  for gasto in gastos %}
+
+                                {% set fechaGasto = gasto.fechaGasto %}
+                                <!--<tr><td></td><td>{{fechaGasto|date("d/m/Y")}}</td><td>{{gasto.subdivisionCliente.nombre}}</td></tr>-->
+                                {% if (det['detalle']['tipo'] == 'Hora') %}
+                                    {% if (det['detalle']['det'].creado|date("d/m/Y") == fechaGasto|date("d/m/Y") and gasto.subdivisionCliente.nombre == conj['seccion']) and det['detalle']['det'].usuario == gasto.usuario %}
+                                        <!--<tr><td>{{'hay gasto'~gasto.monto}}</td></tr>-->
+                                        {% set gasto_seccion_dia = gasto_seccion_dia + gasto.monto  %}
+                                {% endif %}
+                                {% endif %}
+                            {% endfor %}
+                            <tr>
+
+                                <td >{{det['detalle']['det'].creado|date("d/m/Y")}}</td>
+                                <td style="width:90%;">{{det['detalle']['det'].detalleTrabajo}}</td>
+                                <td >$ {{det['detalle']['det'].cantHoras*det['detalle']['det'].valorHora + gasto_seccion_dia}}</td>
+                                {% set totalHoraSeccion = totalHoraSeccion + det['detalle']['det'].cantHoras*det['detalle']['det'].valorHora + gasto_seccion_dia%}
+                            </tr>
+                        {% else %}
+
+                            {% set totalGastoSeccion = totalGastoSeccion + det['detalle']['det'].monto %}
+                        {% endif %}
+
+
+                        {% endfor %}
+                        {% set total = total + totalHoraSeccion + totalGastoSeccion %}
+                        {% if (totalHoraSeccion  > 0) %}
+                            <tr class="odd">
+								<td></td>
+                                <td >Total Seccion</td>
+                                <td class="font-weight-bold">$ {{totalHoraSeccion + totalGastoSeccion}}</td>
+
+
+                            </tr>
+                        {% endif %}
+
+                    {% endfor %}
+
+
+                </tbody>
+            </table>
+       
+            <p></p>
+            <table>
+                <thead class="thead-light">
+                    <tr>
+                        <th>Pagos Efectuados</th>
+                        <th>Saldo</th>
+                        <th>Valor Total</th>
+                    </tr>
+
+                </thead>
+                <tbody>
+                    {% for entrada in entradas %}
+                        <tr>
+                            <td style="width: 150px">{{entrada.fechaEntrada|date("d/m/Y")}}&nbsp;&nbsp;$&nbsp;{{entrada.monto}}</td>
+                        </tr>
+                    {% endfor %}
+                    <tr> 
+                        <td></td>
+                        <td bgcolor="#A2D8D6" style="text-align: center;width: 400px" >{{fecha_actual}} &nbsp;&nbsp;&nbsp; $ {{total-montoentradas}}</td>
+                        <td style="width: 150px">$  {{total}}</td>
+                    </tr>
+                </tbody>
+            </table>
+
+    
+</div>
+                
+
+                  
+
+{% endblock %}
+
+

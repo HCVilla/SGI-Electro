@@ -1,0 +1,293 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Listado de Usuarios{% endblock %}
+
+{% block body %}
+<div class="page-head">
+    <div>
+        <h2>Usuarios</h2>
+        <p>Administrá las personas que acceden al sistema y sus datos de contacto.</p>
+    </div>
+    <div class="page-head-actions">
+        <a class="btn btn-primary btn-icon" href="{{ path('registroUsuario') }}">+ Nuevo usuario</a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header card-header-row">
+        <span>Usuarios registrados</span>
+        <span class="badge badge-soft-blue">{{ usuarios|length }} en total</span>
+    </div>
+
+    <div class="table-responsive">
+        <table {% if usuarios|length > 0 %}data-datatable{% endif %} class="table">
+            <thead>
+                <tr>
+                    <th>Usuario</th>
+                    <th>Email</th>
+                    <th data-orderable="false">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for usuario in usuarios %}
+                    <tr>
+                        <td>
+                            <div class="font-weight-bold">{{ usuario.nombre }} {{ usuario.apellido }}</div>
+                            <div class="text-muted small">@{{ usuario.username }} · Usuario #{{ usuario.id }}</div>
+                        </td>
+                        <td>{{ usuario.email ?: '—' }}</td>
+                        <td>
+                            <div class="table-actions">
+                                <button type="button" class="btn btn-sm btn-info btn-ver" data-id="{{ usuario.id }}" data-nombre="{{ usuario.nombre }}">Ver</button>
+                                <button type="button" class="btn btn-sm btn-primary btn-editar" data-id="{{ usuario.id }}" data-nombre="{{ usuario.nombre }}">Editar</button>
+                                <button type="button" class="btn btn-sm btn-danger btn-eliminar" data-id="{{ usuario.id }}" data-nombre="{{ usuario.nombre }}">Eliminar</button>
+                            </div>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="3">
+                            <div class="empty-state">
+                                <h5>Sin usuarios registrados</h5>
+                                <p>Creá el primer usuario para que pueda acceder al sistema.</p>
+                            </div>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+            
+<!-- Modal para ver el usuario-->
+
+    <div class="modal fade" id="myModal">
+        <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+
+        <!-- Modal Header -->
+        <div class="modal-header">
+            <h5 class="modal-title" id="modalLabel">Información</h5>
+            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+            </button>
+	</div>
+
+        <!-- Modal body -->
+        <div class="modal-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="nombre">Nombre</label>
+                        <input type="text" class="form-control" id="nombre" name="nombre" disabled>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="apellido">Apellido</label>
+                        <input type="text" class="form-control" id="apellido" name="apellido" disabled>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="username">Apodo</label>
+                        <input type="text" class="form-control" id="username" name="username" disabled>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="email">Email</label>
+                        <input type="text" class="form-control" id="email" name="email" disabled>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group mb-0">
+                        <label for="dia">Creado</label>
+                        <input type="text" class="form-control" id="dia" name="dia" disabled>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Modal footer -->
+        <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">Cerrar</button>
+        </div>
+        </div>
+        </div>
+    </div>           
+<!-- Fin Modal para ver el usuario-->  
+
+<!--Modal para editar el usuario -->
+
+<div class="modal fade" id="modal-editar" tabindex="-1" role="dialog" aria-labelledby="modalLabel" aria-hidden="true">
+	<div class="modal-dialog modal-lg" role="document">
+		<div class="modal-content">
+			<div class="modal-header">
+				<h5 class="modal-title" id="modalLabel">Editar</h5>
+				<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+					<span aria-hidden="true">&times;</span>
+				</button>
+                                
+			</div>
+			<form action="{{ path('editarUsuario') }}" method="post">
+                            <div class="modal-body">
+                                    <input type="hidden" id="id" name="id" value="">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label for="nombre_edit">Nombre</label>
+                                                <input class="form-control" id="nombre_edit" name="nombre_edit">
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label for="apellido_edit">Apellido</label>
+                                                <input class="form-control" id="apellido_edit" name="apellido_edit">
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-group mb-0">
+                                                <label for="username_edit">Apodo</label>
+                                                <input class="form-control" id="username_edit" name="username_edit">
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-group mb-0">
+                                                <label for="email_edit">Correo</label>
+                                                <input class="form-control" id="email_edit" name="email_edit">
+                                            </div>
+                                        </div>
+                                    </div>
+                            </div>
+                            <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancelar</button>
+                                    <button type="submit" class="btn btn-primary">Guardar</button>
+                            </div>
+			</form>
+		</div>
+	</div>
+</div>
+<!-- FIn Modal para editar el usuario-->
+
+
+
+<!-- Modal para ELIMINAR usuario-->
+
+    <div class="modal fade" id="modal-eliminar">
+        <div class="modal-dialog" role="document">
+        <div class="modal-content">
+
+        <!-- Modal Header -->
+        <div class="modal-header">
+            <h5 class="modal-title" id="modalLabel">Eliminar</h5>
+            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+            </button>
+	</div>
+
+        <!-- Modal body -->
+        <div class="modal-body">
+            <form action="{{ path('eliminarUsuario') }}" method="post">
+                <input type="hidden" id="id" name="id" value="">
+                <p class="mb-0">¿Está seguro de que querés eliminar este usuario? Esta acción no se puede deshacer.</p>
+                <div class="modal-footer px-0 pb-0">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-danger">Eliminar</button>
+                </div>
+            </form>
+        </div>
+        <!-- Modal footer -->
+
+        </div>
+        </div>
+    </div>           
+<!-- Fin Modal para ELIMINAR usuario-->  
+                        
+
+{% endblock %}
+
+
+{% block javascripts %}
+    
+ <script>  
+$(document).ready(function(){
+    $('#myModal').modal({
+		backdrop: 'static',
+		keyboard: false,
+		show: false,
+	});
+  $(".btn-ver").click(function(){
+       
+      $.ajax({
+                method: "POST",
+                url: '{{ path('jsonVerUsuario') }}',
+				dataType: 'json',
+                data: { id: $(this).data('id')}
+            }).done(function(data) {
+                //alert( "èxito" );
+                //$('#myModal').find('.modal-body').html('');
+                //$('#myModal').find('#nombre').val(data.nombre);
+                $('#myModal').find('#username').val(data.username);
+                $('#myModal').find('#nombre').val(data.nombre);
+                $('#myModal').find('#apellido').val(data.apellido);
+                $('#myModal').find('#email').val(data.email);
+                $('#myModal').find('#dia').val(data.dia);
+                $("#myModal").modal('show');
+            });
+    
+  });
+});
+
+$(document).ready(function() {
+	$('#modal-editar').modal({
+		backdrop: 'static',
+		keyboard: false,
+		show: false,
+	});
+	
+	$('.btn-editar').on('click', function(elem){
+            var titulo = 'Editar';
+            //$('#modal-editar').find('.modal-body').html('');
+            $.ajax({
+                method: "POST",
+                url: '{{ path('jsonEditarUsuario') }}',
+				dataType: 'json',
+                data: { id: $(this).data('id'), nombre: $(this).data('nombre')}
+            }).done(function( data ) {
+                $('#modal-editar').find('.modal-title').html(titulo);
+                $('#modal-editar').find('#id').val(data.id);
+                $('#modal-editar').find('#nombre_edit').val(data.nombre);
+                $('#modal-editar').find('#apellido_edit').val(data.apellido);
+                $('#modal-editar').find('#username_edit').val(data.username);
+                $('#modal-editar').find('#email_edit').val(data.email);
+                $('#modal-editar').modal('show');
+            });
+        });
+});
+
+$(document).ready(function() {
+	$('#modal-eliminar').modal({
+		backdrop: 'static',
+		keyboard: false,
+		show: false,
+	});
+	
+	$('.btn-eliminar').on('click', function(elem){
+            var titulo = 'Eliminar';
+            //$('#modal-eliminar').find('.modal-body').html('');
+            $.ajax({
+                method: "POST",
+                url: '{{ path('jsonEliminarUsuario') }}',
+				dataType: 'json',
+                data: { id: $(this).data('id')}
+            }).done(function( data ) {
+                $('#modal-eliminar').find('.modal-title').html(titulo);
+                $('#modal-eliminar').find('#id').val(data.id);
+                $("#modal-eliminar").modal('show');
+            });
+        });
+});
+
+
+</script>
+{% endblock %}

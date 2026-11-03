@@ -1,0 +1,85 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Cargar Trabajo{% endblock %}
+{% block page_subtitle %}Registro de horas trabajadas{% endblock %}
+
+{% block body %}
+<div class="page-head">
+    <div>
+        <h2>Cargar trabajo</h2>
+        <p>{{ uncliente.nombre }} {{ uncliente.apellido }} · Registrá las horas y el detalle del trabajo realizado.</p>
+    </div>
+    <div class="page-head-actions">
+        <a class="btn btn-light" href="{{ path('trabajoCliente') }}">Volver</a>
+    </div>
+</div>
+
+<div class="card form-card">
+    <div class="card-body">
+        <form name="detalle_hora_form" method="post" novalidate="novalidate">
+            <div class="form-section-title">Datos del trabajo</div>
+
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <label for="detalle_hora_form_usuario">Usuario</label>
+                        <select class="form-control" id="detalle_hora_form_usuario" name="detalle_hora_form_usuario">
+                            {% for usuario in usuarios %}
+                                <option value="{{ usuario.id }}">{{ usuario.nombre }} {{ usuario.apellido }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <label for="detalle_hora_form_creado">Día</label>
+                        <input type="text" class="form-control" id="detalle_hora_form_creado" name="detalle_hora_form_dia" placeholder="dd/mm/aaaa" autocomplete="off">
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <label for="detalle_hora_form_subdivision">Área</label>
+                        <select class="form-control" id="detalle_hora_form_subdivision" name="detalle_hora_form_subdivision">
+                            <option value=""></option>
+                            {% for subdivision in subdivisiones %}
+                                <option value="{{ subdivision.id }}">{{ subdivision.nombre }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <label for="detalle_hora_form_cantHoras">Horas</label>
+                        <input type="text" id="detalle_hora_form_cantHoras" name="detalle_hora_form_horas" required="required" class="form-control" placeholder="Cantidad de horas">
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <label for="detalle_hora_form_valorHora">Valor hora</label>
+                        <input type="text" id="detalle_hora_form_valorHora" name="detalle_hora_form_valorHora" required="required" class="form-control" placeholder="Valor de la hora">
+                    </div>
+                </div>
+                <div class="col-md-12">
+                    <div class="form-group">
+                        <label for="detalle_hora_form_detalle_trabajo">Detalle del trabajo</label>
+                        <textarea class="form-control" rows="4" id="detalle_hora_form_detalle_trabajo" name="detalle_hora_form_detalle" placeholder="Agregue el detalle del trabajo realizado"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" id="detalle_hora_form_submit" name="detalle_hora_form[submit]" class="btn btn-primary">Guardar trabajo</button>
+                <a class="btn btn-light" href="{{ path('trabajoCliente') }}">Cancelar</a>
+            </div>
+
+            <input type="hidden" id="detalle_hora_form__token" name="detalle_hora_form[_token]" value="yYJbrYDslBZ_lkVBwklX-YDkWjHCOVk5xbWj4zFbQvc">
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+<script>
+    $('#detalle_hora_form_creado').datepicker({ format: 'dd/mm/yyyy' });
+</script>
+{% endblock %}

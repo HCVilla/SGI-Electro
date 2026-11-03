@@ -1,0 +1,79 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Registrar Gasto{% endblock %}
+{% block page_subtitle %}Movimientos de gasto del cliente{% endblock %}
+
+{% block body %}
+<div class="page-head">
+    <div>
+        <h2>Registrar gasto</h2>
+        <p>{{ cliente.nombre }} {{ cliente.apellido }} · Cargá el detalle y el monto del gasto.</p>
+    </div>
+    <div class="page-head-actions">
+        <a class="btn btn-light" href="{{ path('listadoClienteGastos') }}">Volver</a>
+    </div>
+</div>
+
+<div class="card form-card">
+    <div class="card-body">
+        <form name="gasto_form" method="post" novalidate="novalidate">
+            <div class="form-section-title">Datos del gasto</div>
+
+            <div class="row">
+                <div class="col-md-8">
+                    <div class="form-group">
+                        <label for="gasto_form_detalle">Detalle</label>
+                        <input type="text" id="gasto_form_detalle" name="gasto_form_detalle" required="required" class="form-control" placeholder="Ingrese detalle del gasto">
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <label for="gasto_form_monto">Monto</label>
+                        <input type="text" id="gasto_form_monto" name="gasto_form_monto" required="required" class="form-control" placeholder="Ingrese monto">
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <label for="gasto_form_fecha">Fecha del gasto</label>
+                        <input type="text" id="gasto_form_fecha" name="gasto_form_fecha" required="required" class="form-control" placeholder="dd/mm/aaaa" autocomplete="off">
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <label for="gasto_form_usuario">Usuario</label>
+                        <select class="form-control" id="gasto_form_usuario" name="detalle_hora_form_usuario">
+                            {% for usuario in usuarios %}
+                                <option value="{{ usuario.id }}">{{ usuario.nombre }} {{ usuario.apellido }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <label for="gasto_form_seccion">Área / sector</label>
+                        <select class="form-control" id="gasto_form_seccion" name="detalle_hora_form_seccion">
+                            <option value=""></option>
+                            {% for seccion in secciones %}
+                                <option value="{{ seccion.id }}">{{ seccion.nombre }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" id="detalle_hora_form_submit" name="detalle_hora_form[submit]" class="btn btn-primary">Guardar gasto</button>
+                <a class="btn btn-light" href="{{ path('listadoClienteGastos') }}">Cancelar</a>
+            </div>
+
+            <input type="hidden" id="detalle_hora_form__token" name="detalle_hora_form[_token]" value="yYJbrYDslBZ_lkVBwklX-YDkWjHCOVk5xbWj4zFbQvc">
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+<script>
+    $('#gasto_form_fecha').datepicker({ format: 'dd/mm/yyyy' });
+</script>
+{% endblock %}

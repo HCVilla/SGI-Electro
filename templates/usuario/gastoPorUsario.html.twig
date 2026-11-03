@@ -1,0 +1,222 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Gastos por usuario{% endblock %}
+
+{% block body %}
+
+<div class="page-head">
+    <div>
+        <h2>Gastos del usuario</h2>
+        <p>{{ usuario.nombre }} {{ usuario.apellido }} · Movimientos cargados en el sistema.</p>
+    </div>
+    <div class="page-head-actions">
+        <a class="btn btn-light" href="{{ path('listadoUsuarioGasto') }}">Volver</a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header card-header-row">
+        <span>Movimientos registrados</span>
+        <span class="badge badge-soft-blue">{{ gastos|length }} en total</span>
+    </div>
+
+    <div class="table-responsive">
+        <table {% if gastos|length > 0 %}id="example"{% endif %} class="table">
+            <thead>
+                <tr>
+                    <th>Fecha</th>
+                    <th>Detalle</th>
+                    <th>Monto</th>
+                    <th>Cliente / Usuario</th>
+                    <th data-orderable="false">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for gasto in gastos %}
+                    <tr>
+                        <td data-order="{{ gasto.fechaGasto|date('Y-m-d') }}">{{ gasto.fechaGasto|date("d/m/Y") }}</td>
+                        <td style="width: 40%">{{ gasto.detalle }}</td>
+                        <td class="font-weight-bold">{{ gasto.monto }}</td>
+                        <td>{{ gasto.cliente ? gasto.cliente.nombre : gasto.usuario.nombre }}</td>
+                        <td>
+                            <div class="table-actions">
+                                <button type="button" data-id="{{ gasto.id }}" data-id-usuario="{{ usuario.id }}" class="btn btn-sm btn-primary btn-editar">Editar</button>
+                                <button type="button" data-id="{{ gasto.id }}" data-id-usuario="{{ usuario.id }}" class="btn btn-sm btn-danger btn-eliminar">Borrar</button>
+                            </div>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="5">
+                            <div class="empty-state">
+                                <h5>Sin gastos registrados</h5>
+                                <p>Este usuario todavía no tiene movimientos cargados.</p>
+                            </div>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+        
+<!-- Modal para ELIMINAR gasto-->
+
+    <div class="modal fade" id="modal-eliminar">
+        <div class="modal-dialog" role="document">
+        <div class="modal-content">
+
+        <!-- Modal Header -->
+        <div class="modal-header">
+            <h5 class="modal-title" id="modalLabel">Borrar</h5>
+            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+            </button>
+	</div>
+
+        <!-- Modal body -->
+        <div class="modal-body">
+            <form action="{{ path('eliminarGasto') }}" method="post">
+                <input type="hidden" id="id" name="id" value="">
+                <input type="hidden" id="id_usuario" name="id_usuario" value="">
+                <p class="mb-0">¿Está seguro de que querés eliminar este gasto? Esta acción no se puede deshacer.</p>
+                <div class="modal-footer px-0 pb-0">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-danger">Borrar</button>
+                </div>
+            </form>
+        </div>
+        <!-- Modal footer -->
+
+        </div>
+        </div>
+    </div>           
+<!-- Fin Modal para ELIMINAR gasto--> 
+
+<!--Modal para EDITAR GASTO -->
+
+<div class="modal fade" id="modal-editar" tabindex="-1" role="dialog" aria-labelledby="modalLabel" aria-hidden="true">
+	<div class="modal-dialog modal-lg" role="document">
+		<div class="modal-content">
+			<div class="modal-header">
+				<h5 class="modal-title" id="modalLabel">Editar</h5>
+				<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+					<span aria-hidden="true">&times;</span>
+				</button>
+                                
+			</div>
+			<form action="{{ path('editarGasto') }}" method="post">
+                            <div class="modal-body">
+                                    <input type="hidden" id="id" name="id" value="">
+                                    <input type="hidden" id="id_usuario" name="id_usuario" value="">
+                                    <div class="row">
+                                        <div class="col-md-8">
+                                            <div class="form-group">
+                                                <label for="detalle_edit">Detalle</label>
+                                                <input class="form-control" id="detalle_edit" name="detalle_edit">
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="form-group">
+                                                <label for="monto_edit">Monto $</label>
+                                                <input class="form-control" id="monto_edit" name="monto_edit">
+                                            </div>
+                                        </div>
+                                    </div>
+                            </div>
+                            <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancelar</button>
+                                    <button type="submit" class="btn btn-primary">Guardar</button>
+                            </div>
+			</form>
+		</div>
+	</div>
+</div>
+<!-- FIn Modal para EDITAR GASTO-->
+
+
+{% endblock %}
+
+{% block javascripts %}
+    <script>  
+        $(document).ready(function() {
+           $('#modal-eliminar').modal({
+                   backdrop: 'static',
+                   keyboard: false,
+                   show: false,
+           });
+	
+           $('.btn-eliminar').on('click', function(elem){
+               var titulo = 'Eliminar';
+               //$('#modal-eliminar').find('.modal-body').html('');
+               $.ajax({
+                   method: "POST",
+                   url: '{{ path('jsonBorrarGasto') }}',
+                                   dataType: 'json',
+                   data: { id: $(this).data('id'), id_usuario: $(this).data('id-usuario')}
+               }).done(function( data ) {
+                   $('#modal-eliminar').find('.modal-title').html(titulo);
+                   $('#modal-eliminar').find('#id').val(data.id);
+                   $('#modal-eliminar').find('#id_usuario').val(data.id_usuario);
+                   $("#modal-eliminar").modal('show');
+               });
+           });
+   });
+   
+   
+   $(document).ready(function() {
+	$('#modal-editar').modal({
+		backdrop: 'static',
+		keyboard: false,
+		show: false,
+	});
+	
+	$('.btn-editar').on('click', function(elem){
+            var titulo = 'Editar';
+            //$('#modal-editar').find('.modal-body').html('');
+            $.ajax({
+                method: "POST",
+                url: '{{ path('jsonEditarGasto') }}',
+				dataType: 'json',
+                data: { id: $(this).data('id'), id_usuario: $(this).data('id-usuario')}
+            }).done(function( data ) {
+                $('#modal-editar').find('.modal-title').html(titulo);
+                $('#modal-editar').find('#id').val(data.id);
+                $('#modal-editar').find('#detalle_edit').val(data.detalle_edit);
+                $('#modal-editar').find('#monto_edit').val(data.monto_edit);
+                $('#modal-editar').find('#id_usuario').val(data.id_usuario);;
+                $('#modal-editar').modal('show');
+            });
+        });
+});
+
+$(document).ready(function() {
+            $('#example').DataTable(
+                    {
+                order: [[0, 'desc']],
+                language: {
+                "decimal": "",
+                "emptyTable": "No hay información",
+                "info": "Mostrando _START_ a _END_ de _TOTAL_ registros",
+                "infoEmpty": "Mostrando 0 a 0 de 0 registros",
+                "infoFiltered": "(filtrado de _MAX_ registros)",
+                "infoPostFix": "",
+                "thousands": ",",
+                "lengthMenu": "Mostrar _MENU_ registros",
+                "loadingRecords": "Cargando...",
+                "processing": "Procesando...",
+                "search": "Buscar:",
+                "zeroRecords": "Sin resultados encontrados",
+                "paginate": {
+                    "first": "Primero",
+                    "last": "�ltimo",
+                    "next": "Siguiente",
+                    "previous": "Anterior"
+                }
+                },
+
+            });
+});
+   
+</script>
+{% endblock %}
