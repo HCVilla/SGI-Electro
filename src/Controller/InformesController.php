@@ -535,7 +535,9 @@ class InformesController extends AbstractController
             'entradasJavier' => round($entradasJavier[0][1] ?? 0, 2),
             'gastosFranco' => round($gastosFranco[0][1] ?? 0, 2),
             'gastosJavier' => round($gastosJavier[0][1] ?? 0, 2),
-            'fecha_balance' => $fecha_inicio
+            'fecha_balance' => $fecha_inicio,
+            'fecha_inicio' => $fecha_inicio,
+            'fecha_fin' => $fecha_fin
         ]);
 //        dump($gastosJavier);
 //        exit;

@@ -1123,6 +1123,32 @@ h1, h2, h3, h4, h5, h6 {
     background: #f8fafc;
 }
 
+/* Informes: cabecera azul fuerte y encabezados de tabla celeste azulado */
+.informe-horas-page .card-header,
+.informe-balance-page .card-header {
+    background: #1e40af;
+    color: #ffffff;
+    border-bottom: 1px solid #1e3a8a;
+}
+
+.informe-horas-page .table-report thead th,
+.informe-balance-page .table thead th {
+    background: #cfe3f8;
+    color: #1e3a8a;
+    border-bottom: 1px solid #a9c9ee;
+    font-weight: 600;
+}
+
+.informe-horas-page .table-report tbody tr.bg-light,
+.informe-balance-page .table tbody tr.bg-light {
+    background: #f1f7fe;
+}
+
+.informe-balance-page .table td,
+.informe-balance-page .table th {
+    vertical-align: middle;
+}
+
 .table-responsive {
     border-radius: var(--sgi-radius);
     -webkit-overflow-scrolling: touch;

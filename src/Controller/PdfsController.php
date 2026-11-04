@@ -332,6 +332,8 @@ class PdfsController extends AbstractController
             'nroresumen' => $unResumen->getNroResumen(),
             'entradas' => $entradas,
             'montoentradas' => $montoEntradas,
+            'fecha_inicio' => $fecha_inicio,
+            'fecha_fin' => $fecha_fin,
             'fecha_actual' => $fecha_resumen->format('d/m/Y')
         ]);
 

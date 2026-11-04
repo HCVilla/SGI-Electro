@@ -1,179 +1,360 @@
 {% extends 'base_pdf.html.twig' %}
 
-{% block title %}Listado de Clientes{% endblock %}
- 
-{% block header %}  
-     
+{% block title %}Resumen de cuenta{% endblock %}
+
+{% block stylesheets %}
+<style>
+    @page {
+        margin: 130px 25px 55px 25px;
+    }
+
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: Helvetica, Arial, sans-serif;
+        font-size: 9.5pt;
+        color: #1f2937;
+        margin: 0;
+    }
+
+    /* Encabezado fijo con la imagen de la empresa: se repite en todas las páginas */
+    #header {
+        position: fixed;
+        left: 0;
+        top: -130px;
+        width: 100%;
+        height: 115px;
+    }
+
+    #header img {
+        width: 700px;
+        max-width: 100%;
+    }
+
+    /* Pie de página fijo */
+    #footer {
+        position: fixed;
+        left: 0;
+        bottom: -45px;
+        width: 100%;
+        height: 30px;
+        border-top: 1px solid #d6e2f0;
+    }
+
+    #footer table {
+        width: 100%;
+        border: 0;
+        margin: 0;
+    }
+
+    #footer td {
+        border: 0;
+        padding: 4px 0 0 0;
+        font-size: 8pt;
+        color: #64748b;
+    }
+
+    #footer .right {
+        text-align: right;
+    }
+
+    #footer .page:after {
+        content: counter(page) " de " counter(pages);
+    }
+
+    .report-title {
+        margin: 0 0 12px 0;
+    }
+
+    .report-title h1 {
+        font-size: 16pt;
+        color: #1e3a8a;
+        margin: 0;
+        letter-spacing: .3px;
+    }
+
+    .report-title p {
+        font-size: 9pt;
+        color: #64748b;
+        margin: 3px 0 0 0;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    th, td {
+        padding: 5px 7px;
+        vertical-align: top;
+    }
+
+    .right {
+        text-align: right;
+    }
+
+    .center {
+        text-align: center;
+    }
+
+    /* Ficha del cliente */
+    table.info {
+        margin-bottom: 16px;
+        border: 1px solid #d6e2f0;
+    }
+
+    table.info td {
+        border: 1px solid #d6e2f0;
+    }
+
+    table.info td.label {
+        width: 15%;
+        background: #eef4fb;
+        color: #334155;
+        font-weight: bold;
+    }
+
+    table.info td.value {
+        width: 35%;
+    }
+
+    /* Tablas de detalle */
+    table.data {
+        margin-bottom: 14px;
+        border: 1px solid #cbd8e8;
+    }
+
+    table.data thead th {
+        background: #1e40af;
+        color: #ffffff;
+        font-size: 9pt;
+        text-align: left;
+        border: 1px solid #1e40af;
+    }
+
+    table.data tbody td {
+        border: 1px solid #dbe4ef;
+    }
+
+    table.data tbody tr.even td {
+        background: #f7fafd;
+    }
+
+    table.data tbody tr.section-row td {
+        background: #e6f0fb;
+        color: #1e3a8a;
+        font-weight: bold;
+        border: 1px solid #cbd8e8;
+    }
+
+    table.data tbody tr.subtotal-row td {
+        background: #eef4fb;
+        font-weight: bold;
+        border-top: 2px solid #b8cde6;
+    }
+
+    table.data tr {
+        page-break-inside: avoid;
+    }
+
+    /* Resumen final */
+    table.summary {
+        margin-top: 10px;
+        border: 0;
+    }
+
+    table.summary td {
+        width: 33.33%;
+        border: 1px solid #cbd8e8;
+        padding: 8px 10px;
+        background: #f8fafc;
+    }
+
+    table.summary td.highlight {
+        background: #dbeafe;
+        border-color: #93c5fd;
+    }
+
+    table.summary .label {
+        display: block;
+        font-size: 8pt;
+        color: #475569;
+        text-transform: uppercase;
+        letter-spacing: .4px;
+    }
+
+    table.summary .value {
+        display: block;
+        font-size: 12pt;
+        font-weight: bold;
+        color: #1e3a8a;
+        margin-top: 3px;
+    }
+
+    .section-title {
+        font-size: 11pt;
+        color: #1e3a8a;
+        font-weight: bold;
+        margin: 16px 0 6px 0;
+        padding-bottom: 3px;
+        border-bottom: 1px solid #cbd8e8;
+    }
+
+    .empty {
+        color: #64748b;
+        font-style: italic;
+    }
+</style>
 {% endblock %}
 
 {% block body %}
-    
-<head>
-    <style>
-        @page { margin: 180px 25px; margin-bottom: 50px;}
-        
-        table {
-        width: 100%;
-        border: 1px solid #000;
-        }
-        th, td {
-        width: 25%;
-        text-align: left;
-        vertical-align: top;
-
-       border-collapse: collapse;
-        padding: 0.3em;
-        }
-        caption {
-        padding: 0.3em;
-        }
-        .odd th, .odd td , .odd{
-        background: #eee;
-        }
-        #header { position: fixed; left: 0px; top: -180px; width: 100%; height: 180px; }
-        #header img { width: 700px; max-width: 100%; }
-        #footer { position: fixed; left: 0px; bottom: -50px; right: 0px; height: 40px; background-color: lightblue; }
-        #footer .page:after { content: counter(page, upper-roman); }
-      </style>
-</head>
-
 <div id="header">
     <img src="{{ public_asset_data_uri('Styles/imagenes/prueba.png') }}" alt="fg &amp; jb instalaciones eléctricas">
 </div>
 
 <div id="footer">
-    <p class="page">Pagina </p>
+    <table>
+        <tr>
+            <td>SGI Electro · Resumen N° {{ nroresumen }}</td>
+            <td class="right">Página <span class="page"></span></td>
+        </tr>
+    </table>
 </div>
 
-<div id="content" style="margin-top: -80px">
-            <table class="table">
-                <tbody style="border: 1px">
-                    <tr>
-                        <th  style="width:60%;">Cliente:&nbsp;{{cliente.nombre}} </th>
-                        
-                        {% set variable = cliente.direcciones %}
-                        {% if variable is empty %}
-                            <th style="width:45%;">Direccion: Sin Direccion</th>                       
-                        {%  else %}
-                            <th  style="width:45%;">Direccion:&nbsp;{{cliente.direcciones[0].calle}}  {{cliente.direcciones[0].nro}}</th>
-                        {% endif %}
-                        
-                        
+<div id="content">
+    <div class="report-title">
+        <h1>Resumen de cuenta</h1>
+        <p>Trabajos, gastos y pagos del período</p>
+    </div>
+
+    <table class="info">
+        <tr>
+            <td class="label">Cliente</td>
+            <td class="value">{{ cliente.nombre }} {{ cliente.apellido }}</td>
+            <td class="label">CUIT</td>
+            <td class="value">{{ cliente.cuitCuil }}</td>
+        </tr>
+        <tr>
+            <td class="label">Dirección</td>
+            <td class="value">
+                {% if cliente.direcciones is empty %}
+                    Sin dirección
+                {% else %}
+                    {{ cliente.direcciones[0].calle }} {{ cliente.direcciones[0].nro }}
+                {% endif %}
+            </td>
+            <td class="label">Sector</td>
+            <td class="value">{{ sector }}</td>
+        </tr>
+        <tr>
+            <td class="label">Período</td>
+            <td class="value">{{ fecha_inicio|date('d/m/Y') }} al {{ fecha_fin|date('d/m/Y') }}</td>
+            <td class="label">Resumen N°</td>
+            <td class="value">{{ nroresumen }}</td>
+        </tr>
+    </table>
+
+    <div class="section-title">Detalle de trabajos y gastos</div>
+    <table class="data">
+        <thead>
+            <tr>
+                <th style="width: 15%;">Fecha</th>
+                <th>Detalle</th>
+                <th style="width: 20%;" class="right">Valor parcial</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% set total = 0 %}
+            {% for conj in Conj_por_secciones %}
+                {% set detalle = conj['detalle'] %}
+                {% set totalHoraSeccion = 0 %}
+                {% set totalGastoSeccion = 0 %}
+
+                {% if detalle|length > 0 %}
+                    <tr class="section-row">
+                        <td colspan="3">Sector: {{ conj['seccion'] }}</td>
                     </tr>
-                    <tr>
-                        <th>Sector: {{sector}}</th>
-                        <th>CUIT:&nbsp;{{cliente.cuitCuil}}</th>
-                        <th>Resumen N°: {{nroresumen}}</th>
-                    </tr>
-                </tbody>
-            </table>
-                    
-            <p></p>
-                    
-            <table class="table" border=2 >
-                <thead class="thead-light">
-                    <tr>
+                {% endif %}
 
-                        <th>Fecha</th>
-                        <th>Detalle </th>
-                        <th>Valor Parcial</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% set total = 0 %}
-                    {% for conj in Conj_por_secciones %}
-                        {% set aux =  conj|length %}
-
-                        {% set totalHoraSeccion = 0 %}
-                        {% set totalGastoSeccion = 0 %}
-                        {% set valorHoraUsu = 0%}
-                        {% set detalle = conj['detalle'] %}
-
-                        <!--<tr class="odd">
-                            <td >Seccion: {{conj['seccion']}}</td>
-                            <td></td><td></td><td class="font-weight-bold">{{totalHoraSeccion + totalGastoSeccion}}</td>
-                        </tr>-->
-                         {% if (detalle|length > 0) %}
-                        <tr><td></td><td style="font-weight: bold">Sector: {{conj['seccion']}}</td></tr>
-                         {% endif %}
-
-                        {%  for det in detalle %}
-
-                        {% set gasto_seccion_dia = 0  %}
-                        {% if (det['detalle']['tipo'] == 'Hora') %}
-
-                            {%  for gasto in gastos %}
-
-                                {% set fechaGasto = gasto.fechaGasto %}
-                                <!--<tr><td></td><td>{{fechaGasto|date("d/m/Y")}}</td><td>{{gasto.subdivisionCliente.nombre}}</td></tr>-->
-                                {% if (det['detalle']['tipo'] == 'Hora') %}
-                                    {% if (det['detalle']['det'].creado|date("d/m/Y") == fechaGasto|date("d/m/Y") and gasto.subdivisionCliente.nombre == conj['seccion']) and det['detalle']['det'].usuario == gasto.usuario %}
-                                        <!--<tr><td>{{'hay gasto'~gasto.monto}}</td></tr>-->
-                                        {% set gasto_seccion_dia = gasto_seccion_dia + gasto.monto  %}
-                                {% endif %}
-                                {% endif %}
-                            {% endfor %}
-                            <tr>
-
-                                <td >{{det['detalle']['det'].creado|date("d/m/Y")}}</td>
-                                <td style="width:90%;">{{det['detalle']['det'].detalleTrabajo}}</td>
-                                <td >$ {{det['detalle']['det'].cantHoras*det['detalle']['det'].valorHora + gasto_seccion_dia}}</td>
-                                {% set totalHoraSeccion = totalHoraSeccion + det['detalle']['det'].cantHoras*det['detalle']['det'].valorHora + gasto_seccion_dia%}
-                            </tr>
-                        {% else %}
-
-                            {% set totalGastoSeccion = totalGastoSeccion + det['detalle']['det'].monto %}
-                        {% endif %}
-
-
+                {% for det in detalle %}
+                    {% set gasto_seccion_dia = 0 %}
+                    {% if det['detalle']['tipo'] == 'Hora' %}
+                        {% for gasto in gastos %}
+                            {% set fechaGasto = gasto.fechaGasto %}
+                            {% if det['detalle']['det'].creado|date("d/m/Y") == fechaGasto|date("d/m/Y")
+                                and gasto.subdivisionCliente and gasto.subdivisionCliente.nombre == conj['seccion']
+                                and det['detalle']['det'].usuario == gasto.usuario %}
+                                {% set gasto_seccion_dia = gasto_seccion_dia + gasto.monto %}
+                            {% endif %}
                         {% endfor %}
-                        {% set total = total + totalHoraSeccion + totalGastoSeccion %}
-                        {% if (totalHoraSeccion  > 0) %}
-                            <tr class="odd">
-								<td></td>
-                                <td >Total Seccion</td>
-                                <td class="font-weight-bold">$ {{totalHoraSeccion + totalGastoSeccion}}</td>
-
-
-                            </tr>
-                        {% endif %}
-
-                    {% endfor %}
-
-
-                </tbody>
-            </table>
-       
-            <p></p>
-            <table>
-                <thead class="thead-light">
-                    <tr>
-                        <th>Pagos Efectuados</th>
-                        <th>Saldo</th>
-                        <th>Valor Total</th>
-                    </tr>
-
-                </thead>
-                <tbody>
-                    {% for entrada in entradas %}
-                        <tr>
-                            <td style="width: 150px">{{entrada.fechaEntrada|date("d/m/Y")}}&nbsp;&nbsp;$&nbsp;{{entrada.monto}}</td>
+                        <tr class="{{ loop.index is odd ? 'odd' : 'even' }}">
+                            <td>{{ det['detalle']['det'].creado|date("d/m/Y") }}</td>
+                            <td>{{ det['detalle']['det'].detalleTrabajo }}</td>
+                            <td class="right">$ {{ (det['detalle']['det'].cantHoras * det['detalle']['det'].valorHora + gasto_seccion_dia)|number_format(2, ',', '.') }}</td>
+                            {% set totalHoraSeccion = totalHoraSeccion + det['detalle']['det'].cantHoras * det['detalle']['det'].valorHora + gasto_seccion_dia %}
                         </tr>
-                    {% endfor %}
-                    <tr> 
+                    {% else %}
+                        {% set totalGastoSeccion = totalGastoSeccion + det['detalle']['det'].monto %}
+                    {% endif %}
+                {% endfor %}
+
+                {% set total = total + totalHoraSeccion + totalGastoSeccion %}
+                {% if totalHoraSeccion > 0 %}
+                    <tr class="subtotal-row">
                         <td></td>
-                        <td bgcolor="#A2D8D6" style="text-align: center;width: 400px" >{{fecha_actual}} &nbsp;&nbsp;&nbsp; $ {{total-montoentradas}}</td>
-                        <td style="width: 150px">$  {{total}}</td>
+                        <td>Total sector</td>
+                        <td class="right">$ {{ (totalHoraSeccion + totalGastoSeccion)|number_format(2, ',', '.') }}</td>
                     </tr>
-                </tbody>
-            </table>
+                {% endif %}
+            {% else %}
+                <tr>
+                    <td colspan="3" class="empty center">Sin trabajos registrados en el período.</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
 
-    
+    <div class="section-title">Pagos realizados</div>
+    <table class="data">
+        <thead>
+            <tr>
+                <th style="width: 15%;">Fecha</th>
+                <th>Detalle</th>
+                <th style="width: 20%;" class="right">Monto</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for entrada in entradas %}
+                <tr class="{{ loop.index is odd ? 'odd' : 'even' }}">
+                    <td>{{ entrada.fechaEntrada|date("d/m/Y") }}</td>
+                    <td>{{ entrada.detalle }}</td>
+                    <td class="right">$ {{ entrada.monto|number_format(2, ',', '.') }}</td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="3" class="empty center">Sin pagos registrados en el período.</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <table class="summary">
+        <tr>
+            <td>
+                <span class="label">Total trabajos y gastos</span>
+                <span class="value">$ {{ total|number_format(2, ',', '.') }}</span>
+            </td>
+            <td>
+                <span class="label">Total pagos</span>
+                <span class="value">$ {{ montoentradas|number_format(2, ',', '.') }}</span>
+            </td>
+            <td class="highlight">
+                <span class="label">Saldo al {{ fecha_actual }}</span>
+                <span class="value">$ {{ (total - montoentradas)|number_format(2, ',', '.') }}</span>
+            </td>
+        </tr>
+    </table>
 </div>
-                
-
-                  
-
 {% endblock %}
-
-
