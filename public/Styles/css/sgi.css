@@ -231,6 +231,12 @@ h1, h2, h3, h4, h5, h6 {
     background: rgba(148, 163, 184, .1);
 }
 
+.sidebar-submenu .sidebar-link .badge {
+    margin-left: auto;
+    font-size: .68rem;
+    padding: 3px 7px;
+}
+
 .sidebar-link-danger {
     color: rgba(252, 165, 165, .9);
 }

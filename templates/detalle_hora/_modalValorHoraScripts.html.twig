@@ -1,0 +1,52 @@
+<script>
+(function ($) {
+    if (!$) {
+        return;
+    }
+
+    var $modal = $('#modal-valor-hora');
+
+    function inicializarFecha($input) {
+        if (!$input.length || $input.data('valor-hora-inicializado')) {
+            return;
+        }
+
+        $input.datepicker({ format: 'dd/mm/yyyy' });
+        $input.data('valor-hora-inicializado', true);
+    }
+
+    $(document).on('click', '.btn-valor-hora', function () {
+        var $boton = $(this);
+        var areas = [];
+
+        try {
+            areas = JSON.parse($boton.attr('data-areas') || '[]');
+        } catch (e) {
+            areas = [];
+        }
+
+        $modal.find('#valor_hora_cliente').val($boton.data('id'));
+        $modal.find('#valor_hora_cliente_nombre').text($boton.data('nombre') || '');
+        $modal.find('#valor_hora_origen').val($boton.data('origen') || 'listado');
+
+        var $area = $modal.find('#valor_hora_subdivision').empty();
+        $area.append($('<option>').val('').text('Seleccione área'));
+        areas.forEach(function (area) {
+            $area.append($('<option>').val(area.id).text(area.nombre));
+        });
+
+        $modal.find('#valor_hora_usuario').val('');
+        $modal.find('#valor_hora_nuevo').val('');
+        $modal.find('#valor_hora_desde').val('');
+        $modal.find('#valor_hora_hasta').val('');
+
+        $modal.modal('show');
+    });
+
+    $modal.on('shown.bs.modal', function () {
+        inicializarFecha($modal.find('#valor_hora_desde'));
+        inicializarFecha($modal.find('#valor_hora_hasta'));
+        $modal.find('#valor_hora_desde').focus();
+    });
+})(window.jQuery);
+</script>

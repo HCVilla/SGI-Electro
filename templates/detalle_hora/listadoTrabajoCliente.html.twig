@@ -39,11 +39,21 @@
                             {% endif %}
                         </td>
                         <td>
+                            {% set areasCliente = [] %}
+                            {% for sector in cliente.subdivisiones %}
+                                {% set areasCliente = areasCliente|merge([{'id': sector.id, 'nombre': sector.nombre}]) %}
+                            {% endfor %}
                             <div class="table-actions">
                                 <a href="{{ path('registroDetalleHoras', {'id': cliente.id}) }}" class="btn btn-sm btn-success">Cargar trabajo</a>
                                 {% if cliente.detallesHoras|length > 0 %}
                                     <a href="{{ path('detalleHorasCliente', {'id': cliente.id}) }}" class="btn btn-sm btn-info">Ver trabajo</a>
                                 {% endif %}
+                                <button type="button"
+                                        class="btn btn-sm btn-outline-secondary btn-valor-hora"
+                                        data-id="{{ cliente.id }}"
+                                        data-nombre="{{ cliente.nombre }} {{ cliente.apellido }}"
+                                        data-origen="listado"
+                                        data-areas="{{ areasCliente|json_encode|e('html_attr') }}">Valor hora</button>
                             </div>
                         </td>
                     </tr>
@@ -61,4 +71,10 @@
         </table>
     </div>
 </div>
+
+{% include 'detalle_hora/_modalValorHora.html.twig' %}
+{% endblock %}
+
+{% block javascripts %}
+    {% include 'detalle_hora/_modalValorHoraScripts.html.twig' %}
 {% endblock %}

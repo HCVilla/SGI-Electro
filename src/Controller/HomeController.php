@@ -63,6 +63,7 @@ class HomeController extends AbstractController
             'trabajos' => 0,
             'horas' => 0.0,
             'gastosMes' => 0.0,
+            'preventivosVencidos' => 0,
         ];
 
         try {
@@ -89,6 +90,11 @@ class HomeController extends AbstractController
                 ->createQuery('SELECT COALESCE(SUM(g.monto), 0) FROM App\Entity\Gasto g WHERE g.fechaGasto >= :inicio AND g.fechaGasto < :fin')
                 ->setParameter('inicio', $inicioMes)
                 ->setParameter('fin', $inicioMesProximo)
+                ->getSingleScalarResult();
+
+            $stats['preventivosVencidos'] = (int) $this->entityManager
+                ->createQuery('SELECT COUNT(t.id) FROM App\Entity\TrabajoPreventivo t WHERE t.activo = true AND t.proximoAviso <= :hoy')
+                ->setParameter('hoy', new \DateTime('today'))
                 ->getSingleScalarResult();
         } catch (\Throwable) {
             // Dashboard tolerante a fallos de base de datos.

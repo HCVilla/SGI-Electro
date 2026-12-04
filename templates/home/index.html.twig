@@ -26,6 +26,16 @@
     </div>
 </section>
 
+{% if stats.preventivosVencidos|default(0) > 0 %}
+<div class="alert alert-warning d-flex flex-wrap align-items-center justify-content-between" role="alert">
+    <div>
+        <strong>Trabajos preventivos vencidos.</strong>
+        Hay {{ stats.preventivosVencidos }} trabajo{{ stats.preventivosVencidos == 1 ? '' : 's' }} que requiere{{ stats.preventivosVencidos == 1 ? '' : 'n' }} atención.
+    </div>
+    <a class="btn btn-sm btn-warning mt-2 mt-md-0" href="{{ path('trabajosPreventivos', {'estado': 'vencidos'}) }}">Ver vencidos</a>
+</div>
+{% endif %}
+
 <div class="stat-grid">
     <article class="stat-card">
         <div class="stat-icon is-blue">{{ icons.i('briefcase') }}</div>
@@ -91,6 +101,14 @@
         <span>
             <h4>Trabajo diario</h4>
             <p>Cargá las horas y el detalle del trabajo.</p>
+        </span>
+    </a>
+
+    <a class="quick-card" href="{{ path('trabajosPreventivos') }}">
+        <span class="quick-icon">{{ icons.i('calendar') }}</span>
+        <span>
+            <h4>Trabajos preventivos</h4>
+            <p>Avisos programados por cliente y área.</p>
         </span>
     </a>
 

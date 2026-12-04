@@ -1,0 +1,111 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ esEdicion ? 'Editar trabajo preventivo' : 'Nuevo trabajo preventivo' }}{% endblock %}
+{% block page_subtitle %}Avisos programados por cliente y área{% endblock %}
+
+{% block body %}
+<div class="page-head">
+    <div>
+        <h2>{{ esEdicion ? 'Editar trabajo preventivo' : 'Nuevo trabajo preventivo' }}</h2>
+        <p>Seleccioná el cliente, su área y la fecha desde la que se cuentan los meses para el aviso.</p>
+    </div>
+    <div class="page-head-actions">
+        <a class="btn btn-light" href="{{ path('trabajosPreventivos') }}">Volver al listado</a>
+    </div>
+</div>
+
+<div class="card form-card">
+    <div class="card-body">
+        {{ form_start(form, {'attr': {'novalidate': 'novalidate'}}) }}
+
+            <div class="form-section-title">Datos del trabajo preventivo</div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    {{ form_row(form.cliente) }}
+                </div>
+                <div class="col-md-6">
+                    {{ form_row(form.subdivision) }}
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-4">
+                    {{ form_row(form.fecha) }}
+                </div>
+                <div class="col-md-4">
+                    {{ form_row(form.meses) }}
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-12">
+                    {{ form_row(form.descripcion) }}
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <a class="btn btn-light" href="{{ path('trabajosPreventivos') }}">Cancelar</a>
+                {{ form_row(form.submit) }}
+            </div>
+
+        {{ form_end(form) }}
+    </div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+<script>
+$(function () {
+    $('.js-datepicker').datepicker({ format: 'dd/mm/yyyy' });
+
+    var $cliente = $('#trabajo_preventivo_form_cliente');
+    var $area = $('#trabajo_preventivo_form_subdivision');
+
+    if ($cliente.length === 0 || $area.length === 0) {
+        return;
+    }
+
+    // Guardamos las opciones originales para poder filtrarlas sin perder información.
+    var opcionesOriginales = $area.find('option').toArray();
+
+    function filtrarAreas() {
+        var clienteId = String($cliente.val() || '');
+        var seleccion = $area.val();
+
+        $area.empty();
+
+        opcionesOriginales.forEach(function (opcion) {
+            var $opcion = $(opcion);
+            var valor = $opcion.val();
+
+            if (!valor) {
+                $area.append($opcion);
+                return;
+            }
+
+            if (clienteId !== '' && String($opcion.attr('data-cliente') || '') === clienteId) {
+                $area.append($opcion);
+            }
+        });
+
+        if (seleccion) {
+            $area.val(seleccion);
+        }
+    }
+
+    $cliente.on('change', function () {
+        var clienteId = String($cliente.val() || '');
+        var $seleccionada = $area.find('option:selected');
+
+        if ($seleccionada.length && String($seleccionada.attr('data-cliente') || '') !== clienteId) {
+            $area.val('');
+        }
+
+        filtrarAreas();
+    });
+
+    filtrarAreas();
+});
+</script>
+{% endblock %}

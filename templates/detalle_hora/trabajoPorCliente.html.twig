@@ -11,6 +11,16 @@
         <p>{{ cliente.nombre }} {{ cliente.apellido }} · Horas y detalles cargados.</p>
     </div>
     <div class="page-head-actions">
+        {% set areasCliente = [] %}
+        {% for sector in sectores %}
+            {% set areasCliente = areasCliente|merge([{'id': sector.id, 'nombre': sector.nombre}]) %}
+        {% endfor %}
+        <button type="button"
+                class="btn btn-outline-secondary btn-valor-hora"
+                data-id="{{ cliente.id }}"
+                data-nombre="{{ cliente.nombre }} {{ cliente.apellido }}"
+                data-origen="detalle"
+                data-areas="{{ areasCliente|json_encode|e('html_attr') }}">Valor hora</button>
         <a class="btn btn-light" href="{{ path('trabajoCliente') }}">Volver</a>
     </div>
 </div>
@@ -157,9 +167,12 @@
     </div>           
 <!-- Fin Modal para ELIMINAR DetalleHora-->        
 
+{% include 'detalle_hora/_modalValorHora.html.twig' %}
+
 {% endblock %}
 
 {% block javascripts %}
+{% include 'detalle_hora/_modalValorHoraScripts.html.twig' %}
 <script>
    $(document).ready(function() {
 	$('#modal-editar').modal({

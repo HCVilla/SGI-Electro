@@ -1,0 +1,72 @@
+{# Modal compartido para actualizar el valor hora de un rango de registros. #}
+<div class="modal fade" id="modal-valor-hora" tabindex="-1" role="dialog" aria-labelledby="modalValorHoraLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <form action="{{ path('actualizarValorHoraRango') }}" method="post" id="form-valor-hora">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalValorHoraLabel">Actualizar valor hora</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Cerrar">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="valor_hora_cliente" name="id_cliente" value="">
+                    <input type="hidden" id="valor_hora_origen" name="origen" value="listado">
+                    <input type="hidden" name="_token" value="{{ csrf_token('actualizar_valor_hora') }}">
+
+                    <p class="text-muted mb-3">
+                        Cliente: <strong id="valor_hora_cliente_nombre">—</strong>
+                    </p>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="valor_hora_desde">Desde</label>
+                                <input type="text" class="form-control" id="valor_hora_desde" name="desde" placeholder="dd/mm/aaaa" autocomplete="off" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="valor_hora_hasta">Hasta</label>
+                                <input type="text" class="form-control" id="valor_hora_hasta" name="hasta" placeholder="dd/mm/aaaa" autocomplete="off" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="valor_hora_subdivision">Área</label>
+                                <select class="form-control" id="valor_hora_subdivision" name="subdivision" required>
+                                    <option value="">Seleccione área</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="valor_hora_usuario">Usuario</label>
+                                <select class="form-control" id="valor_hora_usuario" name="usuario" required>
+                                    <option value="">Seleccione usuario</option>
+                                    {% for usuario in usuarios|default([]) %}
+                                        <option value="{{ usuario.id }}">{{ usuario.nombre }} {{ usuario.apellido }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group mb-0">
+                                <label for="valor_hora_nuevo">Nuevo valor hora</label>
+                                <input type="text" class="form-control" id="valor_hora_nuevo" name="valor_hora" placeholder="Ej: 1500,50" autocomplete="off" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-info mt-3 mb-0 small">
+                        Se actualizarán <strong>todos</strong> los registros del cliente para el área, el usuario y el rango de fechas indicados. Esta acción no se puede deshacer.
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Actualizar valores</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

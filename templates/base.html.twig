@@ -40,7 +40,8 @@
 
     {% if usuario %}
         {% set enUsuarios = ruta in ['registroUsuario', 'listadoUsuario', 'listadoUsuarioGasto', 'listadoUsuarioEntrada', 'listadoUsuarioValorHora'] %}
-        {% set enClientes = ruta in ['registroCliente', 'listadoCliente', 'trabajoCliente', 'registroDireccionCliente', 'registroSubdivisionCliente'] %}
+        {% set enClientes = ruta in ['registroCliente', 'listadoCliente', 'trabajoCliente', 'registroDireccionCliente', 'registroSubdivisionCliente', 'trabajosPreventivos', 'nuevoTrabajoPreventivo', 'editarTrabajoPreventivo'] %}
+        {% set preventivosVencidos = preventivos_vencidos() %}
         {% set enGastos = ruta in ['listadoClienteGastos', 'registroGasto', 'gastosPorCliente', 'entradasPorUsuario', 'registroEntrada'] %}
         {% set enInformes = ruta in ['informeClienteHorasForm', 'informeBalanceForm', 'informeBalanceFormValorUsu', 'informeBalanceMensual', 'informeHorasCliente'] %}
 
@@ -79,6 +80,12 @@
                         <a class="sidebar-link" href="{{ path('registroCliente') }}">Nuevo cliente</a>
                         <a class="sidebar-link" href="{{ path('listadoCliente') }}">Listado de clientes</a>
                         <a class="sidebar-link" href="{{ path('trabajoCliente') }}">Trabajo realizado</a>
+                        <a class="sidebar-link" href="{{ path('trabajosPreventivos') }}">
+                            <span>Trabajos preventivos</span>
+                            {% if preventivosVencidos > 0 %}
+                                <span class="badge badge-soft-red" title="Trabajos preventivos vencidos">{{ preventivosVencidos }}</span>
+                            {% endif %}
+                        </a>
                     </div>
                 </div>
 
@@ -250,6 +257,7 @@
 
             var table = $(this);
             var orderColumn = table.attr('data-order-column');
+            var orderDirection = table.attr('data-order-direction') || 'desc';
             var options = {
                 pageLength: 10,
                 autoWidth: false,
@@ -280,7 +288,7 @@
             };
 
             if (typeof orderColumn !== 'undefined' && orderColumn !== '') {
-                options.order = [[parseInt(orderColumn, 10), 'desc']];
+                options.order = [[parseInt(orderColumn, 10), orderDirection]];
             }
 
             table.DataTable(options);

@@ -129,6 +129,7 @@ class DetalleHoraController extends AbstractController
     {
         $em = $this->entityManager;
         $cliente_repo = $this->entityManager->getRepository(Cliente::class);
+        $usuario_repo = $this->entityManager->getRepository(Usuario::class);
 
         $clientes = $cliente_repo->findAll();
 
@@ -142,6 +143,7 @@ class DetalleHoraController extends AbstractController
         return $this->render('detalle_hora/listadoTrabajoCliente.html.twig', [
 
             'clientes' => $clientes,
+            'usuarios' => $usuario_repo->findAll(),
         ]);
     }
 
@@ -152,6 +154,7 @@ class DetalleHoraController extends AbstractController
 
         $em = $this->entityManager;
         $cliente_repo = $this->entityManager->getRepository(Cliente::class);
+        $usuario_repo = $this->entityManager->getRepository(Usuario::class);
 
         $unCliente = $cliente_repo->find($request->query->get("id"));
         //$trabajosRealizados = new ArrayObject();
@@ -162,7 +165,8 @@ class DetalleHoraController extends AbstractController
 
             'trabajos' => $trabajosRealizados,
             'cliente' => $unCliente,
-            'sectores' => $sectores
+            'sectores' => $sectores,
+            'usuarios' => $usuario_repo->findAll()
         ]);
 
     }
@@ -226,7 +230,8 @@ class DetalleHoraController extends AbstractController
 
             'trabajos' => $trabajosRealizados,
             'cliente' => $unCliente,
-            'sectores' => $unCliente->getSubdivisiones()
+            'sectores' => $unCliente->getSubdivisiones(),
+            'usuarios' => $this->entityManager->getRepository(Usuario::class)->findAll()
         ]);
     }
 
@@ -268,7 +273,148 @@ class DetalleHoraController extends AbstractController
 
             'cliente' => $unCliente,
             'trabajos' => $trabajosRealizados,
-            'sectores' => $sectores
+            'sectores' => $sectores,
+            'usuarios' => $this->entityManager->getRepository(Usuario::class)->findAll()
         ]);
+    }
+
+    #[Route('/actualizarValorHoraRango', name: 'actualizarValorHoraRango', methods: ['POST'])]
+    public function actualizarValorHoraRango(Request $request): Response
+    {
+        $origen = $request->request->get('origen') === 'detalle' ? 'detalle' : 'listado';
+
+        $cliente_repo = $this->entityManager->getRepository(Cliente::class);
+        $unCliente = $cliente_repo->find($request->request->get('id_cliente'));
+
+        if (!$unCliente) {
+            $this->addFlash('danger', 'No se encontró el cliente indicado.');
+
+            return $this->redirectToRoute('trabajoCliente');
+        }
+
+        if (!$this->isCsrfTokenValid('actualizar_valor_hora', (string) $request->request->get('_token'))) {
+            $this->addFlash('danger', 'El formulario expiró. Volvé a intentarlo.');
+
+            return $this->volverAlTrabajo($origen, $unCliente->getId());
+        }
+
+        $desde = $this->parsearFecha($request->request->get('desde'));
+        $hasta = $this->parsearFecha($request->request->get('hasta'));
+
+        if (!$desde || !$hasta) {
+            $this->addFlash('danger', 'Ingresá fechas válidas en formato dd/mm/aaaa.');
+
+            return $this->volverAlTrabajo($origen, $unCliente->getId());
+        }
+
+        if ($desde > $hasta) {
+            $this->addFlash('danger', 'La fecha "desde" no puede ser posterior a la fecha "hasta".');
+
+            return $this->volverAlTrabajo($origen, $unCliente->getId());
+        }
+
+        $valorRaw = trim((string) $request->request->get('valor_hora'));
+
+        if (str_contains($valorRaw, ',')) {
+            $valorRaw = str_replace('.', '', $valorRaw);
+            $valorRaw = str_replace(',', '.', $valorRaw);
+        }
+
+        if ($valorRaw === '' || !is_numeric($valorRaw) || (float) $valorRaw < 0) {
+            $this->addFlash('danger', 'Ingresá un valor hora numérico mayor o igual a cero.');
+
+            return $this->volverAlTrabajo($origen, $unCliente->getId());
+        }
+
+        $subdivisionId = $request->request->get('subdivision');
+        $usuarioId = $request->request->get('usuario');
+
+        if ($subdivisionId === null || $subdivisionId === '' || $usuarioId === null || $usuarioId === '') {
+            $this->addFlash('danger', 'Seleccioná un área y un usuario.');
+
+            return $this->volverAlTrabajo($origen, $unCliente->getId());
+        }
+
+        $subdivision_repo = $this->entityManager->getRepository(SubdivisionCliente::class);
+        $unaSubdivision = $subdivision_repo->find($subdivisionId);
+
+        if (!$unaSubdivision || $unaSubdivision->getCliente()?->getId() !== $unCliente->getId()) {
+            $this->addFlash('danger', 'El área seleccionada no pertenece al cliente.');
+
+            return $this->volverAlTrabajo($origen, $unCliente->getId());
+        }
+
+        $usuario_repo = $this->entityManager->getRepository(Usuario::class);
+        $unUsuario = $usuario_repo->find($usuarioId);
+
+        if (!$unUsuario) {
+            $this->addFlash('danger', 'No se encontró el usuario indicado.');
+
+            return $this->volverAlTrabajo($origen, $unCliente->getId());
+        }
+
+        $desde->setTime(0, 0, 0);
+        $hastaFin = (clone $hasta)->modify('+1 day');
+
+        $query = $this->entityManager->createQuery(
+            'UPDATE App\Entity\DetalleHora d
+             SET d.valorHora = :valor
+             WHERE d.cliente = :cliente
+               AND d.creado >= :desde
+               AND d.creado < :hastaFin
+               AND d.subdivision = :subdivision
+               AND d.usuario = :usuario'
+        );
+        $query->setParameters([
+            'valor' => (float) $valorRaw,
+            'cliente' => $unCliente,
+            'desde' => $desde,
+            'hastaFin' => $hastaFin,
+            'subdivision' => $unaSubdivision,
+            'usuario' => $unUsuario,
+        ]);
+
+        $afectados = $query->execute();
+
+        if ($afectados === 1) {
+            $this->addFlash('success', 'Se actualizó el valor hora de 1 registro.');
+        } elseif ($afectados > 1) {
+            $this->addFlash('success', sprintf('Se actualizaron los valores hora de %d registros.', $afectados));
+        } else {
+            $this->addFlash('warning', 'No se modificó ningún registro: no hay coincidencias o ya tenían ese valor hora.');
+        }
+
+        return $this->volverAlTrabajo($origen, $unCliente->getId());
+    }
+
+    private function parsearFecha($valor): ?\DateTime
+    {
+        $valor = trim((string) $valor);
+
+        if ($valor === '') {
+            return null;
+        }
+
+        foreach (['!d/m/Y', '!Y-m-d'] as $formato) {
+            $fecha = \DateTime::createFromFormat($formato, $valor);
+            $errores = \DateTime::getLastErrors();
+
+            if ($fecha instanceof \DateTime
+                && ($errores === false || ($errores['warning_count'] === 0 && $errores['error_count'] === 0))
+            ) {
+                return $fecha;
+            }
+        }
+
+        return null;
+    }
+
+    private function volverAlTrabajo(string $origen, int $clienteId): Response
+    {
+        if ($origen === 'detalle') {
+            return $this->redirectToRoute('detalleHorasCliente', ['id' => $clienteId]);
+        }
+
+        return $this->redirectToRoute('trabajoCliente');
     }
 }

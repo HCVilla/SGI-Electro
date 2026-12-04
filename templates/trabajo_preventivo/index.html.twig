@@ -1,0 +1,239 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Trabajos preventivos{% endblock %}
+{% block page_subtitle %}Avisos programados por cliente y área{% endblock %}
+
+{% block body %}
+{% import 'partials/_icons.html.twig' as icons %}
+
+<div class="page-head">
+    <div>
+        <h2>Trabajos preventivos</h2>
+        <p>Programá un aviso único por cliente y área. Al cumplirse los meses indicados, el sistema te lo recuerda.</p>
+    </div>
+    <div class="page-head-actions">
+        <a class="btn btn-primary btn-icon" href="{{ path('nuevoTrabajoPreventivo') }}">
+            {{ icons.i('plus') }} <span>Nuevo trabajo preventivo</span>
+        </a>
+    </div>
+</div>
+
+<div class="stat-grid">
+    <article class="stat-card">
+        <div class="stat-icon is-blue">{{ icons.i('calendar') }}</div>
+        <div class="stat-body">
+            <span class="stat-label">Pendientes</span>
+            <span class="stat-value">{{ stats.pendientes }}</span>
+            <span class="stat-hint">Avisos activos en el sistema</span>
+        </div>
+    </article>
+
+    <article class="stat-card">
+        <div class="stat-icon is-amber">{{ icons.i('shield') }}</div>
+        <div class="stat-body">
+            <span class="stat-label">Vencidos</span>
+            <span class="stat-value">{{ stats.vencidos }}</span>
+            <span class="stat-hint">Requieren atención inmediata</span>
+        </div>
+    </article>
+
+    <article class="stat-card">
+        <div class="stat-icon is-violet">{{ icons.i('clock') }}</div>
+        <div class="stat-body">
+            <span class="stat-label">Próximos 30 días</span>
+            <span class="stat-value">{{ stats.proximos }}</span>
+            <span class="stat-hint">Avisos que están por vencer</span>
+        </div>
+    </article>
+
+    <article class="stat-card">
+        <div class="stat-icon is-green">{{ icons.i('check') }}</div>
+        <div class="stat-body">
+            <span class="stat-label">Realizados</span>
+            <span class="stat-value">{{ stats.realizados }}</span>
+            <span class="stat-hint">Historial de trabajos cumplidos</span>
+        </div>
+    </article>
+</div>
+
+<div class="card">
+    <div class="card-header card-header-row">
+        <span>
+            {% if estado == 'vencidos' %}Trabajos vencidos
+            {% elseif estado == 'proximos' %}Trabajos próximos a vencer
+            {% elseif estado == 'realizados' %}Trabajos realizados
+            {% elseif estado == 'todos' %}Todos los trabajos preventivos
+            {% else %}Trabajos pendientes
+            {% endif %}
+        </span>
+
+        <div class="btn-group btn-group-sm" role="group" aria-label="Filtro de trabajos preventivos">
+            <a class="btn btn-outline-secondary {{ estado == 'pendientes' ? 'active' : '' }}" href="{{ path('trabajosPreventivos', {'estado': 'pendientes'}) }}">Pendientes</a>
+            <a class="btn btn-outline-secondary {{ estado == 'vencidos' ? 'active' : '' }}" href="{{ path('trabajosPreventivos', {'estado': 'vencidos'}) }}">Vencidos</a>
+            <a class="btn btn-outline-secondary {{ estado == 'proximos' ? 'active' : '' }}" href="{{ path('trabajosPreventivos', {'estado': 'proximos'}) }}">Próximos</a>
+            <a class="btn btn-outline-secondary {{ estado == 'realizados' ? 'active' : '' }}" href="{{ path('trabajosPreventivos', {'estado': 'realizados'}) }}">Realizados</a>
+            <a class="btn btn-outline-secondary {{ estado == 'todos' ? 'active' : '' }}" href="{{ path('trabajosPreventivos', {'estado': 'todos'}) }}">Todos</a>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table {% if trabajos|length > 0 %}data-datatable data-order-column="5" data-order-direction="asc"{% endif %} class="table">
+            <thead>
+                <tr>
+                    <th>Cliente</th>
+                    <th>Área</th>
+                    <th>Descripción</th>
+                    <th>Fecha base</th>
+                    <th>Meses</th>
+                    <th>Próximo aviso</th>
+                    <th>Estado</th>
+                    <th data-orderable="false">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for trabajo in trabajos %}
+                    <tr>
+                        <td>
+                            <div class="font-weight-bold">{{ trabajo.cliente.nombre }} {{ trabajo.cliente.apellido }}</div>
+                            <div class="text-muted small">Cliente #{{ trabajo.cliente.id }}</div>
+                        </td>
+                        <td>{{ trabajo.subdivision ? trabajo.subdivision.nombre : '—' }}</td>
+                        <td>{{ trabajo.descripcion }}</td>
+                        <td data-order="{{ trabajo.fecha|date('Y-m-d') }}">{{ trabajo.fecha|date('d/m/Y') }}</td>
+                        <td>{{ trabajo.meses }}</td>
+                        <td data-order="{{ trabajo.proximoAviso|date('Y-m-d') }}">{{ trabajo.proximoAviso|date('d/m/Y') }}</td>
+                        <td>
+                            {% if trabajo.estado == 'realizado' %}
+                                <span class="badge badge-soft-green">Realizado</span>
+                                {% if trabajo.ultimoRealizado %}
+                                    <div class="text-muted small">{{ trabajo.ultimoRealizado|date('d/m/Y') }}</div>
+                                {% endif %}
+                            {% elseif trabajo.estado == 'vencido' %}
+                                <span class="badge badge-soft-red">Vencido</span>
+                            {% elseif trabajo.estado == 'proximo' %}
+                                <span class="badge badge-soft-amber">Próximo</span>
+                            {% else %}
+                                <span class="badge badge-soft-blue">Programado</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="table-actions">
+                                {% if trabajo.activo %}
+                                    <a class="btn btn-sm btn-primary" href="{{ path('editarTrabajoPreventivo', {'id': trabajo.id}) }}">Editar</a>
+                                    <button
+                                        type="button"
+                                        class="btn btn-sm btn-success btn-realizado"
+                                        data-id="{{ trabajo.id }}"
+                                        data-cliente="{{ trabajo.cliente.nombre }} {{ trabajo.cliente.apellido }}"
+                                        data-aviso="{{ trabajo.proximoAviso|date('d/m/Y') }}"
+                                        data-url="{{ path('marcarTrabajoPreventivo', {'id': trabajo.id}) }}"
+                                        data-token="{{ csrf_token('marcar_trabajo_preventivo_' ~ trabajo.id) }}"
+                                    >Realizado</button>
+                                {% endif %}
+                                <button
+                                    type="button"
+                                    class="btn btn-sm btn-danger btn-eliminar-preventivo"
+                                    data-id="{{ trabajo.id }}"
+                                    data-cliente="{{ trabajo.cliente.nombre }} {{ trabajo.cliente.apellido }}"
+                                    data-url="{{ path('eliminarTrabajoPreventivo', {'id': trabajo.id}) }}"
+                                    data-token="{{ csrf_token('eliminar_trabajo_preventivo_' ~ trabajo.id) }}"
+                                >Eliminar</button>
+                            </div>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="8">
+                            <div class="empty-state">
+                                <h5>Sin trabajos preventivos para mostrar</h5>
+                                <p>Creá el primero con el botón “Nuevo trabajo preventivo”.</p>
+                            </div>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{# Modal: marcar como realizado #}
+<div class="modal fade" id="modal-realizado" tabindex="-1" role="dialog" aria-labelledby="titulo-modal-realizado" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <form method="post" id="form-realizado" action="">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="titulo-modal-realizado">Marcar como realizado</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Cerrar">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" name="_token" id="token-realizado" value="">
+                    <p class="mb-0" id="texto-realizado"></p>
+                    <p class="text-muted small mt-2 mb-0">
+                        Dejará de generar avisos. Para el próximo ciclo deberás cargar un nuevo trabajo preventivo.
+                    </p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-success">Marcar realizado</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{# Modal: eliminar #}
+<div class="modal fade" id="modal-eliminar-preventivo" tabindex="-1" role="dialog" aria-labelledby="titulo-modal-eliminar-preventivo" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <form method="post" id="form-eliminar-preventivo" action="">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="titulo-modal-eliminar-preventivo">Eliminar trabajo preventivo</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Cerrar">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" name="_token" id="token-eliminar-preventivo" value="">
+                    <p class="mb-0" id="texto-eliminar-preventivo"></p>
+                    <p class="text-muted small mt-2 mb-0">Esta acción no se puede deshacer.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-danger">Eliminar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+<script>
+$(function () {
+    $('.btn-realizado').on('click', function () {
+        var $boton = $(this);
+
+        $('#form-realizado').attr('action', $boton.data('url'));
+        $('#token-realizado').val($boton.data('token'));
+        $('#texto-realizado').text(
+            '¿Marcar como realizado el trabajo preventivo de ' + $boton.data('cliente') +
+            '? El aviso estaba previsto para el ' + $boton.data('aviso') + '.'
+        );
+        $('#modal-realizado').modal('show');
+    });
+
+    $('.btn-eliminar-preventivo').on('click', function () {
+        var $boton = $(this);
+
+        $('#form-eliminar-preventivo').attr('action', $boton.data('url'));
+        $('#token-eliminar-preventivo').val($boton.data('token'));
+        $('#texto-eliminar-preventivo').text(
+            '¿Eliminar el trabajo preventivo de ' + $boton.data('cliente') + '?'
+        );
+        $('#modal-eliminar-preventivo').modal('show');
+    });
+});
+</script>
+{% endblock %}
