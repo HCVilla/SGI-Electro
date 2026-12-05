@@ -140,8 +140,8 @@ class PdfsController extends AbstractController
             'SELECT r
                 FROM App\Entity\Resumen r
                 WHERE  r.cliente = :cliente
-                AND r.fechaInicio >= :fecha1
-                AND r.fechaFin <= :fecha2
+                AND r.fechaInicio = :fecha1
+                AND r.fechaFin = :fecha2
                 ORDER BY r.creado ASC'
         );
         $query->setParameters([
@@ -172,7 +172,7 @@ class PdfsController extends AbstractController
 
             /*localizo el ultimo resumen generado para el cliente*/
 
-            $unResumen->setCreado(new \DateTime('now'));
+            $unResumen->setCreado(Resumen::nowInBusinessTimezone());
             $unResumen->setCliente($unCliente);
 
             $em->persist($unResumen);
@@ -345,6 +345,22 @@ class PdfsController extends AbstractController
 
 // Render the HTML as PDF
         $dompdf->render();
+
+        // Pie de página "Página X de Y". Dompdf no resuelve counter(pages) en
+        // CSS sobre elementos fijos (siempre devuelve 0), por eso lo dibujamos
+        // con la API del canvas, que conoce el total real de páginas.
+        $canvas = $dompdf->getCanvas();
+        $fontMetrics = $dompdf->getFontMetrics();
+        $footerFont = $fontMetrics->getFont('Helvetica', 'normal');
+        $footerSize = 8;
+        $footerColor = [0.39, 0.45, 0.55];
+        $canvas->page_script(function (int $pageNumber, int $pageCount, $canvas, $fontMetrics) use ($footerFont, $footerSize, $footerColor) {
+            $text = sprintf('Página %d de %d', $pageNumber, $pageCount);
+            $textWidth = $fontMetrics->getTextWidth($text, $footerFont, $footerSize);
+            $x = $canvas->get_width() - $textWidth - 19; // ~25px de margen derecho
+            $y = $canvas->get_height() - 20;
+            $canvas->text($x, $y, $text, $footerFont, $footerSize, $footerColor);
+        });
 
 // Devolver el PDF como respuesta de Symfony (descarga limpia y sin doble salida)
         return new Response($dompdf->output(), Response::HTTP_OK, [

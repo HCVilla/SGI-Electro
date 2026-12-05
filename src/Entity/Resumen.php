@@ -7,8 +7,16 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Table(name: 'resumen')]
 #[ORM\Index(name: 'fk_resumen_cliente', columns: ['cliente_id'])]
 #[ORM\Entity]
+#[ORM\HasLifecycleCallbacks]
 class Resumen
 {
+    /**
+     * Zona horaria del negocio. La columna "creado" es DATE, por lo que la
+     * fecha debe calcularse en hora local y no en UTC (que puede adelantar
+     * un día durante la noche).
+     */
+    public const BUSINESS_TIMEZONE = 'America/Argentina/Buenos_Aires';
+
     #[ORM\Column(name: 'id', type: 'integer', nullable: false)]
     #[ORM\Id]
     #[ORM\GeneratedValue(strategy: 'IDENTITY')]
@@ -32,6 +40,29 @@ class Resumen
     #[ORM\ManyToOne(targetEntity: Cliente::class, inversedBy: 'resumenes')]
     #[ORM\JoinColumn(name: 'cliente_id', referencedColumnName: 'id', onDelete: 'CASCADE')]
     private ?Cliente $cliente = null;
+
+    public function __construct()
+    {
+        // Valor por defecto: la fecha real de creación en hora local.
+        $this->creado = self::nowInBusinessTimezone();
+    }
+
+    /**
+     * Garantiza que toda fila nueva de "resumen" tenga la fecha de creación
+     * actual, independientemente de lo que haga el controlador.
+     */
+    #[ORM\PrePersist]
+    public function prePersist(): void
+    {
+        if (null === $this->creado) {
+            $this->creado = self::nowInBusinessTimezone();
+        }
+    }
+
+    public static function nowInBusinessTimezone(): \DateTime
+    {
+        return new \DateTime('now', new \DateTimeZone(self::BUSINESS_TIMEZONE));
+    }
 
     public function getId(): ?int
     {
